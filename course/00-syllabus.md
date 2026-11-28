@@ -4,7 +4,7 @@ A twelve-module course that moves from the money behind a metric, through measur
 
 The modules are not the same size. Some are a week of work, others an afternoon, and that unevenness reflects how much each topic really needs.
 
-**Status:** Modules 1, 3, 4, 5, 6, 7, 8 and 10 are complete (lessons, code, tests, exercises). Modules 2, 9, 11 and 12 are specified below and will be built in the order shown under "Build order".
+**Status:** Modules 1 to 10 are complete (lessons, code, tests, exercises). Modules 11 and 12 are specified below and will be built in the order shown under "Build order".
 
 ## Arc
 
@@ -16,7 +16,7 @@ The course makes one argument in three movements. Metrics only mean something on
 Margin, break-even ROAS, loaded CAC, payback, LTV:CAC, spend ratio; why each simple formula fails and what replaces it. Pricing a consulting fee from the client's P&L.
 *Source basis:* HQ Digital financial-model guide and 17/27 Nov posts, extended with cohort analysis.
 
-**Module 2. Reading a P&L as a marketer**
+**Module 2. Reading a P&L as a marketer** *(built)*
 Contribution margin, fixed versus variable cost, operating leverage, working capital and why fast-growing brands run out of cash while profitable on paper.
 
 ## Part II: Measurement and causation
@@ -41,7 +41,7 @@ Cohort tables and their noise, censoring and exposure, the BG/NBD model fitted f
 **Module 8. Segmentation and customer value** *(built)*
 RFM and its tie and tenure traps, holdout validation with more than one metric, value concentration, probabilistic customer value with shrinkage. Clustering is deferred to a later revision.
 
-**Module 9. Situations, messages and creative testing**
+**Module 9. Situations, messages and creative testing** *(built)*
 Turning "who is the audience" into "what are they going through now": review mining, angle design, test planning.
 
 ## Part IV: Strategy and the AI-era toolkit
@@ -67,7 +67,7 @@ Named references are deliberately listed as candidates rather than citations, si
 
 ## Build order and reasoning
 
-Modules 1, 3, 4, 5, 6, 7, 8 and 10 are done (4 and 5 share a simulated marketing world; 7 and 8 share a simulated customer base; 10 reuses Module 3's tracking spec). Next 2, then 9, 11, 12. Module 12 goes last because the tooling changes fastest and the verification habits it teaches depend on everything before it.
+Modules 1 to 10 are done (4 and 5 share a simulated marketing world; 7 and 8 share a simulated customer base; 10 reuses Module 3's tracking spec). Next 11, then 12. Module 12 goes last because the tooling changes fastest and the verification habits it teaches depend on everything before it.
 
 ## Assessment
 

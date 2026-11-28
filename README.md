@@ -14,10 +14,12 @@ research/
 course/
   00-syllabus.md            twelve modules in four parts, with build order
   module-01-unit-economics/ complete: lessons, exercises, case study, tested code, synthetic data
+  module-02-pnl-for-marketers/ complete: P&L, operating leverage, profit vs cash, funding gaps
   module-03-measurement/    complete: tracking spec, audit, ledger reconciliation, identity stitching
   module-04-attribution/    complete: credit rules vs causal truth, reconciliation, calibration
   module-05-experimentation/ complete: power, peeking, holdouts, geo-lift
   module-06-mmm/            complete: adstock, saturation, identifiability, calibration, marginal returns
+  module-09-creative-testing/ complete: situation mining, winner's curse, confirmation, adaptive allocation
   module-10-analytics-strategy/ complete: strategy vs plan, KPI trees, assumption ledger, decision-log calibration
   module-07-cohorts-retention/ complete: cohorts, censoring, BG/NBD from scratch, simulated customer base with ground truth
   module-08-segmentation-value/ complete: RFM, holdout validation, concentration, probabilistic value
@@ -46,14 +48,16 @@ Every module follows the same pattern (`python3 -m unittest`, then the scripts n
 | Idea backlog | done, scored |
 | Syllabus | done |
 | Module 1 | done, 10 tests passing |
+| Module 2 | done, 19 tests passing |
 | Module 3 | done, 10 tests passing |
 | Module 4 | done, 12 tests passing |
 | Module 5 | done, 14 tests passing |
 | Module 6 | done, 14 tests passing |
 | Module 7 | done, 7 tests passing |
 | Module 8 | done, 13 tests passing |
+| Module 9 | done, 16 tests passing |
 | Module 10 | done, 16 tests passing |
-| Modules 2, 9, 11, 12 | specified, not yet written |
+| Modules 11, 12 | specified (Module 11 in progress) |
 | Product architecture note | done (`docs/product-architecture.md`), a planning document only |
 | Second research loop (YouTube, newsletter) | not started |
 
