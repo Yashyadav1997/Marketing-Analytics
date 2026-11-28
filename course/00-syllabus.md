@@ -4,7 +4,7 @@ A twelve-module course that moves from the money behind a metric, through measur
 
 The modules are not the same size. Some are a week of work, others an afternoon, and that unevenness reflects how much each topic really needs.
 
-**Status:** Modules 1 to 10 are complete (lessons, code, tests, exercises). Modules 11 and 12 are specified below and will be built in the order shown under "Build order".
+**Status:** Modules 1 to 11 are complete (lessons, code, tests, exercises). Module 12 is specified below and will be built in the order shown under "Build order".
 
 ## Arc
 
@@ -49,7 +49,7 @@ Turning "who is the audience" into "what are they going through now": review min
 **Module 10. Analytics strategy** *(built)*
 Strategy versus plan; falsifiable assumptions with priors and tests; KPI trees with arithmetic sensitivity and dashboard reconciliation; an assumption ledger checked against the tracking spec; decision logs scored for calibration.
 
-**Module 11. Competitive and category intelligence**
+**Module 11. Competitive and category intelligence** *(built)*
 Ad-library and search-demand tracking, funnel-destination changes, composite scores and their sensitivity to weights.
 
 **Module 12. Analytics with AI, and checking it**
@@ -67,7 +67,7 @@ Named references are deliberately listed as candidates rather than citations, si
 
 ## Build order and reasoning
 
-Modules 1 to 10 are done (4 and 5 share a simulated marketing world; 7 and 8 share a simulated customer base; 10 reuses Module 3's tracking spec). Next 11, then 12. Module 12 goes last because the tooling changes fastest and the verification habits it teaches depend on everything before it.
+Modules 1 to 11 are done (4 and 5 share a simulated marketing world; 7 and 8 share a simulated customer base; 10 reuses Module 3's tracking spec). Only 12 remains. Module 12 goes last because the tooling changes fastest and the verification habits it teaches depend on everything before it.
 
 ## Assessment
 

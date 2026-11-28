@@ -20,6 +20,7 @@ course/
   module-05-experimentation/ complete: power, peeking, holdouts, geo-lift
   module-06-mmm/            complete: adstock, saturation, identifiability, calibration, marginal returns
   module-09-creative-testing/ complete: situation mining, winner's curse, confirmation, adaptive allocation
+  module-11-competitive-intelligence/ complete: ad-library change detection, league-table sensitivity, survivorship, search demand
   module-10-analytics-strategy/ complete: strategy vs plan, KPI trees, assumption ledger, decision-log calibration
   module-07-cohorts-retention/ complete: cohorts, censoring, BG/NBD from scratch, simulated customer base with ground truth
   module-08-segmentation-value/ complete: RFM, holdout validation, concentration, probabilistic value
@@ -57,7 +58,8 @@ Every module follows the same pattern (`python3 -m unittest`, then the scripts n
 | Module 8 | done, 13 tests passing |
 | Module 9 | done, 16 tests passing |
 | Module 10 | done, 16 tests passing |
-| Modules 11, 12 | specified (Module 11 in progress) |
+| Module 11 | done, 20 tests passing |
+| Module 12 | specified, not yet written |
 | Product architecture note | done (`docs/product-architecture.md`), a planning document only |
 | Second research loop (YouTube, newsletter) | not started |
 
