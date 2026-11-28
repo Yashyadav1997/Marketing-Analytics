@@ -4,7 +4,7 @@ A twelve-module course that moves from the money behind a metric, through measur
 
 The modules are not the same size. Some are a week of work, others an afternoon, and that unevenness reflects how much each topic really needs.
 
-**Status:** Modules 1, 3, 4, 5, 6, 7 and 8 are complete (lessons, code, tests, exercises). Modules 2 and 9 to 12 are specified below and will be built in the order shown under "Build order".
+**Status:** Modules 1, 3, 4, 5, 6, 7, 8 and 10 are complete (lessons, code, tests, exercises). Modules 2, 9, 11 and 12 are specified below and will be built in the order shown under "Build order".
 
 ## Arc
 
@@ -46,8 +46,8 @@ Turning "who is the audience" into "what are they going through now": review min
 
 ## Part IV: Strategy and the AI-era toolkit
 
-**Module 10. Analytics strategy**
-Choices before KPIs; KPI trees; linking each metric to the assumption it tests; decision logs.
+**Module 10. Analytics strategy** *(built)*
+Strategy versus plan; falsifiable assumptions with priors and tests; KPI trees with arithmetic sensitivity and dashboard reconciliation; an assumption ledger checked against the tracking spec; decision logs scored for calibration.
 
 **Module 11. Competitive and category intelligence**
 Ad-library and search-demand tracking, funnel-destination changes, composite scores and their sensitivity to weights.
@@ -67,7 +67,7 @@ Named references are deliberately listed as candidates rather than citations, si
 
 ## Build order and reasoning
 
-1, 4, 5, 7 and 8 are done (7 and 8 share one simulated customer base; 4 and 5 share one simulated marketing world). The causal arc (4, 5, 6) and the measurement foundation (3) are complete. Next 2, then 10, 9, 11, 12. Module 12 goes last because the tooling changes fastest and the verification habits it teaches depend on everything before it.
+Modules 1, 3, 4, 5, 6, 7, 8 and 10 are done (4 and 5 share a simulated marketing world; 7 and 8 share a simulated customer base; 10 reuses Module 3's tracking spec). Next 2, then 9, 11, 12. Module 12 goes last because the tooling changes fastest and the verification habits it teaches depend on everything before it.
 
 ## Assessment
 

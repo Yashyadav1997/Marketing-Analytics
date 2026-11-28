@@ -1,0 +1,66 @@
+{
+  "brand": "Lumen Skin (fictional)",
+  "as_of": "2026-11-28",
+  "strategy": {
+    "diagnosis": "Paid acquisition is getting dearer and first orders barely cover loaded CAC; the customers who stay are worth several times those who do not.",
+    "guiding_policy": "Win on repeat purchase in a category where competitors chase first orders.",
+    "choices": [
+      "Serve customers with a recurring need (consumable routines) rather than gift buyers",
+      "Spend on acquisition only where first-order plus 120-day repeat profit repays loaded CAC",
+      "Do NOT chase marketplace volume at the cost of owning the customer relationship",
+      "Do NOT run deep festive discounts that train customers to wait"
+    ]
+  },
+  "assumptions": [
+    {"id": "A1", "statement": "At least 30% of first-time buyers place a second order within 120 days.",
+     "test": "cohort analysis (Module 7) then a replenishment-reminder holdout (Module 5)", "prior": 0.60, "review_by": "2026-12-15"},
+    {"id": "A2", "statement": "Situation-led creative beats product-led creative on conversion by at least 15% relative.",
+     "test": "powered A/B test (Module 5)", "prior": 0.45, "review_by": "2026-11-20"},
+    {"id": "A3", "statement": "Brand search mostly harvests demand that already exists.",
+     "test": "geo holdout (Module 5)", "prior": 0.75, "review_by": "2027-01-31"},
+    {"id": "A4", "statement": "Marketplace customers are worth less than own-site customers over 12 months.",
+     "test": "", "prior": 0.65, "review_by": "2027-02-28"},
+    {"id": "A5", "statement": "Festive discounting pulls demand forward rather than adding to it.",
+     "test": "post-promotion dip analysis plus a promotion holdout", "prior": 0.55, "review_by": "2026-10-31"},
+    {"id": "A6", "statement": "Wellness-community followers will become customers.",
+     "test": "", "prior": 0.30, "review_by": "2027-03-31"}
+  ],
+  "kpis": [
+    {"name": "repeat_purchase_rate", "decision": "How much to pay for a first customer", "assumptions": ["A1"],
+     "events": ["purchase"], "needs_identity": true},
+    {"name": "conversion_rate", "decision": "Which creative and landing pages to scale", "assumptions": ["A2"],
+     "events": ["page_view", "purchase"], "needs_identity": false},
+    {"name": "incremental_brand_search_orders", "decision": "Whether to cut or cap brand search spend", "assumptions": ["A3"],
+     "events": ["purchase"], "needs_identity": false},
+    {"name": "marketplace_12m_value", "decision": "How much inventory and effort to give marketplaces", "assumptions": ["A4"],
+     "events": ["marketplace_order"], "needs_identity": true},
+    {"name": "post_promo_dip", "decision": "Whether to run the festive promotion at all", "assumptions": ["A5"],
+     "events": ["purchase"], "needs_identity": false},
+    {"name": "revenue", "decision": "", "assumptions": [], "events": ["purchase"], "needs_identity": false},
+    {"name": "social_followers", "decision": "", "assumptions": [], "events": [], "needs_identity": false}
+  ],
+  "tree": {
+    "name": "contribution", "op": "diff", "children": [
+      {"name": "gross_profit", "op": "product", "children": [
+        {"name": "revenue", "op": "product", "children": [
+          {"name": "sessions", "value": 400000},
+          {"name": "conversion_rate", "value": 0.02},
+          {"name": "aov", "value": 1150}
+        ]},
+        {"name": "gross_margin", "value": 0.52}
+      ]},
+      {"name": "marketing_cost", "op": "sum", "children": [
+        {"name": "media", "value": 2000000},
+        {"name": "agency_fees", "value": 180000},
+        {"name": "creative", "value": 140000},
+        {"name": "tools", "value": 40000}
+      ]}
+    ]
+  },
+  "dashboard_reported": {
+    "revenue": 9200000,
+    "gross_profit": 4784000,
+    "marketing_cost": 2000000,
+    "contribution": 2784000
+  }
+}

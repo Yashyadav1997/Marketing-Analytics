@@ -18,6 +18,7 @@ course/
   module-04-attribution/    complete: credit rules vs causal truth, reconciliation, calibration
   module-05-experimentation/ complete: power, peeking, holdouts, geo-lift
   module-06-mmm/            complete: adstock, saturation, identifiability, calibration, marginal returns
+  module-10-analytics-strategy/ complete: strategy vs plan, KPI trees, assumption ledger, decision-log calibration
   module-07-cohorts-retention/ complete: cohorts, censoring, BG/NBD from scratch, simulated customer base with ground truth
   module-08-segmentation-value/ complete: RFM, holdout validation, concentration, probabilistic value
 ```
@@ -51,7 +52,8 @@ Every module follows the same pattern (`python3 -m unittest`, then the scripts n
 | Module 6 | done, 14 tests passing |
 | Module 7 | done, 7 tests passing |
 | Module 8 | done, 13 tests passing |
-| Modules 2, 9 to 12 | specified, not yet written |
+| Module 10 | done, 16 tests passing |
+| Modules 2, 9, 11, 12 | specified, not yet written |
 | Product architecture note | done (`docs/product-architecture.md`), a planning document only |
 | Second research loop (YouTube, newsletter) | not started |
 
