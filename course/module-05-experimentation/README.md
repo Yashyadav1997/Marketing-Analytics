@@ -35,4 +35,4 @@ python3 holdout.py           # user-level holdouts vs naive, graded against trut
 python3 geolift.py           # matched-market lift with permutation inference (about 15 s)
 ```
 
-**Anchor reading** (to verify before relying on it): Kohavi, Tang and Xu, *Trustworthy Online Controlled Experiments*, for the practice of online experimentation including sample ratio checks and sequential testing.
+**Anchor reading** (see [docs/references.md](../../docs/references.md)): Kohavi, Tang and Xu, *Trustworthy Online Controlled Experiments* (Cambridge University Press, 2020), in particular Chapter 3, "Twyman's Law and Experimentation Trustworthiness", which covers misreading p-values, peeking, multiple comparisons and checks that an experiment ran as designed. The book was not read in full for this course, and the simulations here are not compared with its figures.

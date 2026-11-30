@@ -26,7 +26,7 @@ Dashboards update daily and everyone looks. A manager sees a creative test "winn
 
 **Decide the sample size in advance and do not stop on a p-value.** The simplest rule and the hardest to keep.
 
-**Correct for the number of looks.** A crude correction tests each look at α divided by the number of looks (Bonferroni). For ten looks that means demanding z > 2.81 instead of 1.96. In the simulation it brought the false-positive rate to 2.8%, under the target: the correction is conservative because looks are correlated, so it costs power. Alpha-spending designs (Pocock, O'Brien-Fleming) are more efficient and are what dedicated experimentation platforms implement.
+**Correct for the number of looks.** A crude correction tests each look at α divided by the number of looks (Bonferroni). For ten looks that means demanding z > 2.81 instead of 1.96. In the simulation it brought the false-positive rate to 2.8%, under the target: the correction is conservative because looks are correlated, so it costs power. Alpha-spending designs (Pocock, O'Brien-Fleming), which come from the clinical-trials literature, spend the error budget more efficiently and are one of several sequential approaches (always-valid p-values and Bayesian monitoring are others) that experimentation books discuss.
 
 **Use sequential methods built for continuous monitoring.** These control error at any stopping time, at some cost in sample size. They exist because the demand to peek is not going away.
 

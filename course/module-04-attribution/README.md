@@ -38,4 +38,4 @@ python3 attribution.py       # the reconciliation report every lesson cites
 
 All parameters are invented. The point is the *structure* of the errors, not their size. Revenue per order is a flat 1,000, so ROAS here is revenue-based; real decisions need margin (Module 1).
 
-**Anchor reading** (to verify before relying on it): the literature on observational versus randomised estimates of advertising effects, notably Gordon, Zettelmeyer, Bhargava and Chapsky on Facebook ad measurement.
+**Anchor reading** (details and what was checked are in [docs/references.md](../../docs/references.md)): Gordon, Zettelmeyer, Bhargava and Chapsky, "A Comparison of Approaches to Advertising Measurement: Evidence from Big Field Experiments at Facebook," *Marketing Science* 38(2), 2019. The paper compares observational estimates with 15 randomised advertising experiments and reports that the observational methods often fail to recover the experimental effects. This module's simulation illustrates the mechanism; it is not a replication of that study, and its numbers say nothing about Facebook.

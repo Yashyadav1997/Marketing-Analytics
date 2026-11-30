@@ -62,6 +62,7 @@ Every module follows the same pattern (`python3 -m unittest`, then the scripts n
 | Module 11 | done, 20 tests passing |
 | Module 12 | done, 25 tests passing |
 | Product architecture note | done (`docs/product-architecture.md`), a planning document only |
+| References checked against sources | done, see `docs/references.md` |
 | Second research loop (YouTube, newsletter) | not started |
 
 ## Product direction

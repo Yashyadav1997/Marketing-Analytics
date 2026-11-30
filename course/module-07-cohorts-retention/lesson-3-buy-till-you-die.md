@@ -27,7 +27,7 @@ The most practically useful output is `p_alive(x, t_x, T)`. Three patterns are w
 
 - A customer with several purchases who bought recently is almost certainly alive.
 - The same customer, silent for a long stretch, becomes less likely to be alive, and the more purchases they had made at a quick pace, the faster the probability falls, because a long silence is more surprising from a frequent buyer.
-- A customer with no repeat purchases is assigned probability one in this model. That is a property of the model (dropout is only possible after a repeat purchase), not a discovery about customers, and it is a limitation worth noting. One-time buyers are often the biggest group, and a model that cannot call them lost is flattering them.
+- A customer with no repeat purchases is assigned probability one in this model. That is a property of the model, not a discovery about customers: in the paper's likelihood a customer with no repeat purchases has only the "still active" term, because the initial purchase is not treated as a dropout opportunity. It is a limitation worth noting. One-time buyers are often the biggest group, and a model that cannot call them lost is flattering them.
 
 Averaged across the base, the model puts the active share at 83.9% at the calibration cutoff. The simulation's ground truth is 84.4%. Individually the probabilities are uncertain; collectively they are well calibrated here.
 

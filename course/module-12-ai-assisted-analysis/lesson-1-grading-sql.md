@@ -50,6 +50,10 @@ Three lessons sit in this table.
 
 **Do not infer quality from fluency.** The wrong answers look like the right ones. The question set is how you tell them apart.
 
+## Gold answers are fallible too
+
+The comparison above treats the gold query as truth. In the question bank that is defensible because I wrote each question with its definition stated (revenue means delivered orders, net of discount). In the wild it is not: Pourreza and Rafiei found that benchmark questions are often underspecified and that reference queries embed assumptions, so a model can disagree with the gold query and be defensible, or in rare cases better. A real golden set needs the same discipline as a test suite: each question's definition written down, an owner, and a process for correcting gold answers when they are found wrong.
+
 ## Limits of this simulation
 
 The analyst is a stand-in with fixed probabilities, not a model. Its errors are drawn from a menu a human wrote, so they are the errors I thought of; a real model will make mistakes outside the menu, some of which a result-comparison against gold would catch and a control-total would not. The question set is eleven questions on one small schema, and real accuracy depends on schema size, naming, and documentation in ways not modelled here.

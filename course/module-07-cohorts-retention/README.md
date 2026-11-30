@@ -36,4 +36,4 @@ python3 cohorts.py          # cohort table and exposure-adjusted rate
 
 The data was generated from the very model Lesson 3 fits, so recovery is flattering by construction. The point of the simulation is to show that the machinery works when its assumptions hold; Exercise 4 then breaks the assumptions to show what failure looks like.
 
-**Anchor reading** (read before relying on this module): Fader, Hardie and Lee, "Counting Your Customers the Easy Way: An Alternative to the Pareto/NBD Model" (*Marketing Science*, 2005), the source of the model and of the formulas implemented here.
+**Anchor reading** (see [docs/references.md](../../docs/references.md)): Fader, Hardie and Lee, "'Counting Your Customers' the Easy Way: An Alternative to the Pareto/NBD Model," *Marketing Science* 24(2): 275-284, 2005. The likelihood, the probability-of-being-active expression and the expected-transactions formula implemented in `bgnbd.py` were compared against the paper's equations and match, including the hypergeometric arguments. The paper's simulation study and empirical results were not reproduced.

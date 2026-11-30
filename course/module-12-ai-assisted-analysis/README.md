@@ -52,6 +52,6 @@ python3 claims.py          # report verification (about 2 seconds)
 
 ## Reading
 
-For the metric used to grade text-to-SQL, look up *execution accuracy* as used in published text-to-SQL benchmarks: a query is correct if it returns the right result, not if it matches a reference string. The harness here does the same. Cite and read the benchmarks before relying on this description.
+See [docs/references.md](../../docs/references.md) for what was checked. Two papers are relevant to grading text-to-SQL. Yu et al., "Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL Task" (EMNLP 2018), is the benchmark in which this evaluation literature is rooted. Pourreza and Rafiei, "Evaluating Cross-Domain Text-to-SQL Models and Benchmarks" (EMNLP 2023), reports that matching a generated query to a reference query fails for several reasons (underspecified questions, assumptions in both queries, non-deterministic output), that models' true performance is underestimated by such matching, and that in their human evaluation a GPT-4-based model surpassed the reference queries on Spider. Two consequences for this module: grade by result and not by text, and treat the gold query as fallible too. Neither paper was read in full, and the harness here is not an implementation of either benchmark.
 
 Everything in the module is simulated, including the database, which is invented and small. Error rates, attractor settings and engine behaviour are chosen to make mechanisms visible and are not estimates for any real model.

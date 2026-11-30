@@ -26,7 +26,7 @@ expected value over horizon = expected repeat orders (BG/NBD) × expected order 
 shrunk spend = (n × own mean + k × population mean) / (n + k)
 ```
 
-The constant k is estimated from the data as the ratio of within-customer to between-customer variance in log order value. Here it comes out at 0.44 (the true ratio in the simulation is about 0.51), meaning a single order already carries a little over twice the weight of the population prior (1 against 0.44) and a handful of orders dominate it. This is the intuition of the Gamma-Gamma model that practitioners pair with BG/NBD; the version here has fewer moving parts and the same idea.
+The constant k is estimated from the data as the ratio of within-customer to between-customer variance in log order value. Here it comes out at 0.44 (the true ratio in the simulation is about 0.51), meaning a single order already carries a little over twice the weight of the population prior (1 against 0.44) and a handful of orders dominate it. This is in the spirit of the Gamma-Gamma spend model that Fader, Hardie and Lee pair with BG/NBD in "RFM and CLV: Using Iso-Value Curves for Customer Base Analysis" (*Journal of Marketing Research* 42(4), 2005). The version here has fewer moving parts and is not an implementation of that model.
 
 ## How well does it do?
 

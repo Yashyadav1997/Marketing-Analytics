@@ -27,7 +27,7 @@ An idea needs relevance of at least 4 to enter the backlog's top tier. Popularit
 
 - One iteration. A second loop should read the YouTube channel and any free newsletter archive, and request the gated PDFs through the creator's normal channel if the learner wants them.
 - Extraction was from captions and web copy, so tone and visual framework detail are lost.
-- The gap-check in stage 6 draws on general knowledge of the field rather than a systematic literature review. Before Modules 4 to 6 are written, each should be anchored to named references (see syllabus "anchor reading").
+- The gap-check in stage 6 draws on general knowledge of the field rather than a systematic literature review. The named references were later checked against online sources; see `docs/references.md` for what was and was not verified.
 
 ## Reusing the loop
 

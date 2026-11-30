@@ -55,15 +55,16 @@ Ad-library and search-demand tracking, funnel-destination changes, composite sco
 **Module 12. Analytics with AI, and checking it** *(built)*
 LLM-assisted querying with ground-truth gates, AI-search visibility audits with confidence intervals, agentic reporting and where it should not be trusted.
 
-## Anchor reading (to be verified before each module is written)
+## Anchor reading
 
-Named references are deliberately listed as candidates rather than citations, since each must be read before it is cited.
+Each module that leans on published work names it in its own README, and [docs/references.md](../docs/references.md) records what was checked and what was not. In brief:
 
-- Unit economics and LTV: Fader and Hardie's work on probabilistic customer-base models (BG/NBD, Pareto/NBD).
-- Experimentation: Kohavi, Tang and Xu, *Trustworthy Online Controlled Experiments*.
-- Causal measurement: Gordon et al. on ad-effectiveness measurement and the gap between observational and randomised estimates.
-- MMM: published open-source documentation from the major MMM libraries.
-- Strategy: Rumelt, *Good Strategy / Bad Strategy*, for the strategy-versus-plan distinction that runs through Module 10.
+- Customer-base models (Modules 7 and 8): Fader, Hardie and Lee (2005), BG/NBD, formulas compared against the paper; and Fader, Hardie and Lee (2005), RFM and CLV, existence and abstract only.
+- Experimentation (Module 5): Kohavi, Tang and Xu (2020), publisher contents checked, not read in full.
+- Causal measurement (Module 4): Gordon, Zettelmeyer, Bhargava and Chapsky (2019), abstract and bibliographic details checked.
+- Media mix modelling (Module 6): documentation of PyMC-Marketing, Meridian and Robyn, existence and general approach confirmed.
+- Strategy (Module 10): Rumelt (2011) for the diagnosis / guiding policy / coherent action kernel, confirmed via summaries. The plan-versus-strategy distinction used in the module comes from the creator's public post, not from Rumelt.
+- Text-to-SQL evaluation (Module 12): Spider (Yu et al., 2018) and Pourreza and Rafiei (2023), abstracts checked.
 
 ## Build order and reasoning
 
