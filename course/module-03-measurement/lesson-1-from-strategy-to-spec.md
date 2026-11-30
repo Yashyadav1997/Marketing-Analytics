@@ -48,6 +48,10 @@ Modern analytics tools, GA4 among them, model behaviour as a stream of events, e
 - What happens on failure (a purchase that cannot be assigned a transaction id should be logged as an error, not sent as an orphan).
 - The KPIs that depend on it.
 
+## Value is part of the signal
+
+The `purchase` event carries a `value` parameter for a reason beyond revenue reporting. Ad platforms optimise toward the conversions you tell them about, and if every purchase is one undifferentiated event, a Rs 399 order and a Rs 12,999 order look the same to the optimiser. A published practitioner guide on Meta advertising makes this point and recommends conversion definitions that separate price tiers, because optimising on purchase counts, it argues, drifts toward the cheaper product where volume is higher. That is the guide's claim; this course has not tested it. The design lesson holds either way: decide what you want an optimiser to maximise (orders, revenue, contribution), and make the event stream carry the quantity you actually care about. An optimisation signal is a measurement choice with consequences, and it belongs in the tracking spec.
+
 ## Privacy as a design constraint
 
 Consent decisions determine which people appear in the data at all. In the simulated store 18% decline and 8% run blockers; the next lessons show what that does to totals. The design implication is that measurement must be planned on the assumption that a substantial, non-random share of customers will be unobserved, and that the unobserved are not a random sample (people who decline consent differ from those who accept). Decide in advance what you will report as observed, what as modelled, and how you will say so. Consent requirements are legal matters that vary by jurisdiction; take advice rather than inferring them from a course.

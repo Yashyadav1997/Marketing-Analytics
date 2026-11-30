@@ -25,7 +25,7 @@ An idea needs relevance of at least 4 to enter the backlog's top tier. Popularit
 
 ## Known weaknesses of this pass
 
-- One iteration. A second loop should read the YouTube channel and any free newsletter archive, and request the gated PDFs through the creator's normal channel if the learner wants them.
+- One iteration at the time of writing. A second loop has since been run on the public guides and YouTube titles (`04-second-research-loop.md`); the newsletter and gated material were not reached, and gated PDFs should be requested through the creator's normal channel if a learner wants them.
 - Extraction was from captions and web copy, so tone and visual framework detail are lost.
 - The gap-check in stage 6 draws on general knowledge of the field rather than a systematic literature review. The named references were later checked against online sources; see `docs/references.md` for what was and was not verified.
 

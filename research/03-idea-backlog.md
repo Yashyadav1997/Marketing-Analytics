@@ -79,3 +79,17 @@ Pure model-release news, tool walkthroughs, and the career-mindset posts. They a
 ## Gaps the source does not cover
 
 Causal inference beyond A/B tests, forecasting, experimentation platforms, privacy and consent regimes, and non-D2C settings (B2B pipelines, subscriptions, marketplaces). The syllabus fills these deliberately and marks them as non-source material.
+
+## Added after the second research loop
+
+Scores are relevance / evidence / buildability; see `04-second-research-loop.md` for sources and caveats. None of these is built.
+
+**F1. Value-aware conversion signals** (4 / 3 / 4). Does optimising on purchase count versus value change what a platform buys? A simulation for Module 6 and a measurement-design note for Module 3.
+
+**F2. Creative fatigue detection** (4 / 2 / 4). A change-point problem on rates against exposure, with the added difficulty of separating fatigue from seasonality and audience mix. Module 11's detector is a starting point.
+
+**F3. Funnel analysis and conversion-rate optimisation** (4 / 2 / 4). Where in the funnel does a business lose people, how to size a test for each step, and how not to chase noise. A candidate module following Module 3.
+
+**F4. Retention-channel economics** (4 / 2 / 3). Incremental value of CRM touches (for example WhatsApp versus email) measured with holdouts on Module 8's customers.
+
+**F5. CM1 and CM2** (3 / 3 / 5). The two-layer contribution margin as a small extension to Modules 1 and 2.

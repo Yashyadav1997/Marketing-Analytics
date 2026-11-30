@@ -70,6 +70,10 @@ Each module that leans on published work names it in its own README, and [docs/r
 
 All twelve modules are done (4 and 5 share a simulated marketing world; 7 and 8 share a simulated customer base; 10 reuses Module 3's tracking spec). Module 12 was built last because the tooling changes fastest and the verification habits it teaches depend on everything before it.
 
+## Candidate extensions (not built)
+
+The second research loop (`research/04-second-research-loop.md`) suggested five additions that scored well enough to record: value-aware conversion signals, creative fatigue detection, funnel analysis and conversion-rate optimisation, retention-channel economics with holdouts, and the CM1/CM2 split of contribution margin. They are listed in `research/03-idea-backlog.md` under F1 to F5.
+
 ## Assessment
 
 Each module ends with a short applied task and a written decision memo of no more than 500 words that states what the numbers support, what they do not, and what the reader should do. The memo is the real assessment. A correct calculation with no decision attached earns little.

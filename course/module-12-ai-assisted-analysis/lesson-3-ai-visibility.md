@@ -55,6 +55,12 @@ With 200 runs, real gaps of five to six points are detected a quarter to a third
 
 **Tracking change.** If an engine update lowers Cedar's visibility from 26.8% to 21.1% (a drop of 5.7 points), repeated pairs of studies flag the change in only 18% (40×5) or 28% (100×2) of cases. When nothing changed, they falsely flag it in 6 to 8%. A real, material drop is therefore usually invisible at this sample size, and a dashboard that moves a few points week to week is mostly showing sampling error. Because the interval narrows only with the square root of the number of prompts, halving it takes four times the prompts.
 
+## Personalisation: what the sampling frame really is
+
+A practitioner guide on measuring AI visibility makes a point the simulation does not model: assistants tailor what they cite to the person asking, so a brand that appears for a prompt today may not appear for the same prompt tomorrow for a different user, and a fixed list of prompts shows a snapshot, not the whole picture. That has a precise statistical meaning. The population being sampled is not prompts but prompts *crossed with user contexts* (location, history, stated preferences), and a study that runs prompts from one clean, logged-out session samples a thin slice of it. Its intervals describe visibility *for that slice*, and they can be exactly right about it while being silent about the real audience.
+
+The guide's own conclusion is to track direction rather than a ranking number, and that is reasonable advice. What the simulation adds is the cost of doing so honestly: a direction needs enough prompts to be visible against sampling noise (a 5.7-point real drop was flagged only 18 to 28% of the time at 200 runs), and the contexts you sample should be named. The guide gives no sample sizes or intervals; the statistics in this lesson are this course's, not the guide's.
+
 ## Designing a study
 
 - **Define the prompt population.** The estimand is *visibility over a population of prompts*, and the answer depends entirely on which prompts. Sample from a documented list (real customer questions, search queries, support logs), by category, with weights if some matter more. A hand-picked set of twenty favourable prompts measures the author's imagination.

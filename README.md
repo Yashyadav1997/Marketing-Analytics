@@ -10,6 +10,7 @@ It began with a research pass over the public output of one marketing educator (
 research/
   01-source-extraction.md   what was read, what was not, what it is worth as evidence
   02-agentic-loop-method.md the observe-extract-score-cluster-gap-check-build loop
+  04-second-research-loop.md guides and YouTube checked against the syllabus; gaps found
   03-idea-backlog.md        scored project ideas by subject (marketing, customer, strategy, AI, competitive)
 course/
   00-syllabus.md            twelve modules in four parts, with build order
@@ -63,7 +64,7 @@ Every module follows the same pattern (`python3 -m unittest`, then the scripts n
 | Module 12 | done, 25 tests passing |
 | Product architecture note | done (`docs/product-architecture.md`), a planning document only |
 | References checked against sources | done, see `docs/references.md` |
-| Second research loop (YouTube, newsletter) | not started |
+| Second research loop | done for guides and YouTube titles; newsletter and paid material not reached (`research/04-second-research-loop.md`) |
 
 ## Product direction
 
