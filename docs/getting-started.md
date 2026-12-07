@@ -96,6 +96,24 @@ What is real and what is not matters here, and the script says so each time it r
 
 Olist's Brazilian e-commerce data (about 100,000 orders, 2016 to 2018) is on Kaggle, with orders, payments and a separate marketing-funnel set. It needs a Kaggle login, and its licence is non-commercial, so check that it suits your use. It would need a converter like the one above; I have not written one.
 
+### Option B2: Indian quick-commerce orders (synthetic, MIT)
+
+Kaggle: "India Q-Commerce Orders Dataset (2015-2025)" (shubhampatil75), described by its author as synthetic, with 10 million or more orders and fields including order id, timestamp, customer id, revenue, profit, discount and order status. It has no marketing spend. Download it on your own machine (needs a Kaggle login; the build environment cannot reach Kaggle):
+
+```python
+import kagglehub
+path = kagglehub.dataset_download("shubhampatil75/india-q-commerce-orders-dataset-2015-2025")
+print(path)
+```
+
+```bash
+python3 d2c-analytics/examples/qcommerce_to_orders.py <path>/<file>.csv --out qc-data \
+    --from-year 2024 --monthly-media 5000000
+d2c-analytics unit-economics --orders qc-data/orders.csv --costs qc-data/costs.csv --window 3
+```
+
+The converter was written from the dataset page's feature list and tested only on a file I generated with plausible headers. It prints the column mapping it chose and stops with the real header list if a required column is missing, so the first run doubles as a check. Use `--from-year` or `--max-rows` because the full file is very large. Cost of goods is taken as revenue minus profit; the media budget is an assumption you supply.
+
 ### Option C: your own business or a client's (the real test)
 
 Map exports to the four files. Extra columns are ignored.
