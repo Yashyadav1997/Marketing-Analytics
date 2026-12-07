@@ -112,6 +112,8 @@ python3 d2c-analytics/examples/qcommerce_to_orders.py <path>/<file>.csv --out qc
 d2c-analytics unit-economics --orders qc-data/orders.csv --costs qc-data/costs.csv --window 3
 ```
 
+**Correction after a real run:** the yearly files (checked on `qcommerce_orders_2024.csv`) have no customer id. `user_type` is a three-value segment label, so mapping it as the customer gives nonsense, and the converter now refuses to. This dataset therefore cannot support CAC or cohort payback. Use `examples/qcommerce_profile.py` instead (discounts, promo codes, platforms, city tiers, festive weeks, cancellations and returns, with an assumed cost of goods), and use a dataset that does have customer ids, such as the India E-commerce Orders & Returns file, for the d2c tools.
+
 The converter was written from the dataset page's feature list and tested only on a file I generated with plausible headers. It prints the column mapping it chose and stops with the real header list if a required column is missing, so the first run doubles as a check. Use `--from-year` or `--max-rows` because the full file is very large. Cost of goods is taken as revenue minus profit; the media budget is an assumption you supply.
 
 ### Option C: your own business or a client's (the real test)
