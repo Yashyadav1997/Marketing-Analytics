@@ -4,6 +4,10 @@ A working repository for building a course and project library in marketing anal
 
 It began with a research pass over the public output of one marketing educator (Apurv Singh, @apurv_sngh, and the HQ Digital site) to see which ideas in a heavily followed, practice-led corner of the field translate into teachable analytical method. The pass was then widened and gap-checked against what a serious analytics curriculum needs. Everything here is written from scratch; nothing is copied from paid or gated material.
 
+## The workbench
+
+`app/index.html` is a single-file tool: open it in a browser, drop in an order export (and optionally costs, a ledger and an analytics export), and it returns unit economics, cohort payback with a spend sensitivity table, segment profiles, a reconciliation waterfall and consulting calculators. Nothing is uploaded. The product plan is in `docs/product-plan.md`, the class script in `docs/class-script.md`, and the how-to for the three CLI products in `docs/getting-started.md`.
+
 ## Where things are
 
 ```
