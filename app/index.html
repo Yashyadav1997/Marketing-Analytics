@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marketing Analytics Workbench</title>
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2327;--mute:#5b6770;--line:#dcd9d0;--accent:#1f5f8b;--accent2:#b5532a;--good:#2f7d4f;--warn:#a86b00;--bad:#b3261e;--soft:#eef3f7;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--card:#1c2226;--ink:#e6e9ea;--mute:#98a4ab;--line:#2f393f;--accent:#6bb0dc;--accent2:#e59a72;--good:#6cc58d;--warn:#e3b04b;--bad:#f0877f;--soft:#222c32}}
-:root[data-theme="dark"]{--bg:#14181b;--card:#1c2226;--ink:#e6e9ea;--mute:#98a4ab;--line:#2f393f;--accent:#6bb0dc;--accent2:#e59a72;--good:#6cc58d;--warn:#e3b04b;--bad:#f0877f;--soft:#222c32}
+:root{--onacc:#fff;--bg:#f6f5f1;--card:#fff;--ink:#1d2327;--mute:#5b6770;--line:#dcd9d0;--accent:#1f5f8b;--accent2:#b5532a;--good:#2f7d4f;--warn:#8a5600;--bad:#b3261e;--soft:#eef3f7;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--onacc:#0b1a24;--bg:#14181b;--card:#1c2226;--ink:#e6e9ea;--mute:#98a4ab;--line:#2f393f;--accent:#6bb0dc;--accent2:#e59a72;--good:#6cc58d;--warn:#e3b04b;--bad:#f0877f;--soft:#222c32}}
+:root[data-theme="dark"]{--onacc:#0b1a24;--bg:#14181b;--card:#1c2226;--ink:#e6e9ea;--mute:#98a4ab;--line:#2f393f;--accent:#6bb0dc;--accent2:#e59a72;--good:#6cc58d;--warn:#e3b04b;--bad:#f0877f;--soft:#222c32}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
@@ -23,7 +23,7 @@ label{display:block;font-size:.8rem;color:var(--mute);margin-bottom:3px}
 input,select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
 input[type=file]{padding:5px}
 input[type=checkbox]{width:auto}
-button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;padding:8px 14px;cursor:pointer}
+button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:var(--onacc);border-radius:6px;padding:8px 14px;cursor:pointer}
 button.ghost{background:transparent;color:var(--accent)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mute)}
@@ -103,6 +103,7 @@ footer{color:var(--mute);font-size:.8rem;margin-top:30px}
     <div><label>Date format when ambiguous</label><select id="a-datefmt"><option value="dmy">Day first (31/12/2025)</option><option value="mdy">Month first (12/31/2025)</option></select></div>
     <div><label>Currency symbol</label><input id="a-cur" value="₹"></div>
     <div><label>Payback horizon (months)</label><input type="number" id="a-horizon" value="12" min="3" max="36"></div>
+    <div><label>Repeated order ids mean</label><select id="a-dup"><option value="auto">Items of one order (sum them)</option><option value="first">Double export (keep first row)</option><option value="keep">Leave as separate rows</option></select></div>
   </div>
   <p style="margin:12px 0 0"><button id="b-run">Run analysis</button> <span id="runmsg" class="note"></span></p>
 </section>
@@ -138,7 +139,7 @@ const mIdxStr=i=>`${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`;
 
 function parseCSV(text,maxRows){
   if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
-  let nl=text.indexOf('\n');const first=text.slice(0,nl>0?nl:text.length);
+  let nl=text.indexOf('\n');const first=text.slice(0,nl>0?nl:text.length).replace(/"[^"]*"/g,'');
   let delim=',',best=0;for(const c of [',',';','\t','|']){const n=first.split(c).length;if(n>best){best=n;delim=c}}
   const rows=[];let row=[],f='',q=false;
   for(let i=0;i<text.length;i++){const ch=text[i];
@@ -152,14 +153,18 @@ function parseCSV(text,maxRows){
   return {headers,rows};
 }
 function parseMoney(s){
-  if(s==null)return NaN;s=String(s).trim();if(s==='')return NaN;
+  if(s==null)return NaN;s=String(s).trim().replace(/[−–]/g,'-');if(s==='')return NaN;
   let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}
+  s=s.replace(/^[A-Za-z₹$€£\.\s]+(?=[\d\-])/,'');       // "Rs. 500", "INR 500"
+  if(/-$/.test(s)){neg=!neg;s=s.slice(0,-1)}
   s=s.replace(/[^0-9.,\-]/g,'');
   if(/^-/.test(s)){neg=!neg;s=s.slice(1)}
-  if(/,\d{1,2}$/.test(s)&&!/\./.test(s))s=s.replace(',','.');   // 12,50 style
-  s=s.replace(/,/g,'');
+  const lc=s.lastIndexOf(','),ld=s.lastIndexOf('.');
+  if(lc>=0&&ld>=0){if(lc>ld)s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'')}   // 1.234,56 vs 1,234.56
+  else if(lc>=0){if(/,\d{1,2}$/.test(s)&&(s.match(/,/g)||[]).length===1)s=s.replace(',','.');else s=s.replace(/,/g,'')}
   const v=parseFloat(s);return isNaN(v)?NaN:(neg?-v:v);
 }
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
 function parseDate(s,fmt){ // -> {day, mi} or null
   s=String(s).trim();let y,m,d,r;
@@ -167,6 +172,10 @@ function parseDate(s,fmt){ // -> {day, mi} or null
   else if(r=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(s)){let a=+r[1],b=+r[2];y=+r[3];
     if(a>12){d=a;m=b}else if(b>12){m=a;d=b}else if(fmt==='mdy'){m=a;d=b}else{d=a;m=b}}
   else if(r=/^(\d{4})-(\d{2})$/.exec(s)){y=+r[1];m=+r[2];d=1}
+  else if(r=/^(\d{1,2})[\/-](\d{4})$/.exec(s)){m=+r[1];y=+r[2];d=1}
+  else if((r=/^(\d{1,2})[ -]([A-Za-z]{3,9})[ ,.-]+(\d{4})/.exec(s))&&MON[r[2].slice(0,3).toLowerCase()]){d=+r[1];m=MON[r[2].slice(0,3).toLowerCase()];y=+r[3]}
+  else if((r=/^([A-Za-z]{3,9})[ ,.-]+(\d{1,2})[ ,.-]+(\d{4})/.exec(s))&&MON[r[1].slice(0,3).toLowerCase()]){m=MON[r[1].slice(0,3).toLowerCase()];d=+r[2];y=+r[3]}
+  else if((r=/^([A-Za-z]{3,9})[ ,.-]*(\d{4})$/.exec(s))&&MON[r[1].slice(0,3).toLowerCase()]){m=MON[r[1].slice(0,3).toLowerCase()];y=+r[2];d=1}
   else return null;
   if(m<1||m>12||d<1||d>dim(y,m))return null;
   return {day:Math.round(Date.UTC(y,m-1,d)/864e5),mi:y*12+m-1};
@@ -201,9 +210,10 @@ function guess(headers){
   return out;
 }
 const classify=v=>{v=String(v).toLowerCase();
-  if(/cancel|fail|rto|undeliver|refus|declin|abandon/.test(v))return'cancelled';
+  if(/out\s*for|pending|transit|process|dispatch|shipped|placed|packed/.test(v))return'ignore';
+  if(/not\s*deliver|undeliver|fail|rto|ndr|lost|damag|reject|cancel|refus|declin|abandon/.test(v))return'cancelled';
   if(/return|refund|replace/.test(v))return'returned';
-  if(/deliver|complet|fulfil|ship|paid|success|closed|done|received/.test(v))return'delivered';
+  if(/deliver|complet|fulfil|success|closed|done|received/.test(v))return'delivered';
   return'ignore'};
 
 /* ============ loading ============ */
@@ -278,10 +288,12 @@ function buildOrders(log){
   if(bad.status)log.push(`${fmtN(bad.status)} rows skipped: status marked "ignore".`);
   // item-level rows -> orders
   if(m.order_id>=0){const seen=new Map();let dup=0;for(const o of out){if(o.id&&seen.has(o.id))dup++;else if(o.id)seen.set(o.id,1)}
-    if(dup>0.01*out.length){const g=new Map(),res=[];
+    const dupMode=$('a-dup').value;
+    if(dupMode==='first'&&dup>0){const sn=new Set(),res=[];for(const o of out){if(o.id){if(sn.has(o.id))continue;sn.add(o.id)}res.push(o)}log.push(`Order id repeats on ${fmtN(dup)} rows; only the first row of each id was kept (double-export mode).`);out=res}
+    else if(dupMode!=='keep'&&dup>0.01*out.length){const g=new Map(),res=[];
       for(const o of out){if(!o.id){res.push(o);continue}const e=g.get(o.id);
         if(!e){const c={...o};g.set(o.id,c);res.push(c)}else{e.gross+=o.gross;e.disc+=o.disc;e.cogs+=o.cogs}}
-      log.push(`Order id repeats on ${fmtN(dup)} rows, so rows look like items; they were summed into ${fmtN(res.length)} orders (status taken from the first row of each).`);out=res}
+      log.push(`Order id repeats on ${fmtN(dup)} rows, so rows look like items; they were summed into ${fmtN(res.length)} orders (status taken from the first row of each). If the file is a double export instead, revenue is overstated: set repeated ids to "double export" in step 3.`);out=res}
     else if(dup>0)log.push(`${fmtN(dup)} duplicate order ids found; kept as separate rows. Check for a double export.`)}
   if(m.cogs<0)log.push(`ASSUMED: cost of goods = ${(cogsPct*100).toFixed(0)}% of order value (before discount) on every order. Margins below mirror this input.`);
   else log.push('Cost of goods read from your file (rows with no value fall back to the assumed %).');
@@ -304,8 +316,9 @@ function analyse(){
     if(set.size<50||set.size<0.005*orders.length){custOK=false;log.push(`Customer column has only ${fmtN(set.size)} distinct values across ${fmtN(orders.length)} orders, so it is probably not a real customer id (it may be a segment such as user type). Cohort and payback analysis is switched off. Pick a different column or use the segment tab.`)}
     else log.push(`${fmtN(set.size)} distinct customers.`)}
   else log.push('No customer id column: cohort, payback and repeat analysis are unavailable. Order-level and segment analysis still work.');
-  if(custOK)orders=orders.filter(o=>o.cust);
-  const minMi=Math.min(...orders.map(o=>o.mi)),maxDay=Math.max(...orders.map(o=>o.day)),maxMi=Math.max(...orders.map(o=>o.mi));
+  if(custOK){const b4=orders.length;orders=orders.filter(o=>o.cust);if(orders.length<b4)log.push(`${fmtN(b4-orders.length)} orders have a blank customer id and were left out of the analysis (customer-level work needs an id).`)}
+  let minMi=Infinity,maxMi=-Infinity,maxDay=-Infinity;for(const o of orders){if(o.mi<minMi)minMi=o.mi;if(o.mi>maxMi)maxMi=o.mi;if(o.day>maxDay)maxDay=o.day}
+  if(!orders.length)throw new Error('No usable orders after cleaning. Check the date and value columns and the status mapping.');
   // first delivered per customer
   let first=new Map();
   if(custOK){for(const o of orders)if(o.st==='delivered'){const f=first.get(o.cust);if(f===undefined||o.day<f)first.set(o.cust,o.day)}
@@ -330,11 +343,12 @@ function analyse(){
     let mc=h.findIndex(x=>x==='month'||x==='date'||x==='period'),cc=h.findIndex(x=>x==='category'||x==='type'||x==='channel'||x==='cost_type'),ac=h.findIndex(x=>x==='amount'||x==='spend'||x==='cost'||x==='value');
     if(mc<0)mc=0;if(ac<0)ac=h.length-1;
     let badc=0;
-    for(const r of costFile.rows){const d=parseDate(r[mc],'dmy');const a=parseMoney(r[ac]);if(!d||!isFinite(a)){badc++;continue}
+    for(const r of costFile.rows){const d=parseDate(r[mc],$('a-datefmt').value);const a=parseMoney(r[ac]);if(!d||!isFinite(a)){badc++;continue}
       const cat=cc>=0?(r[cc]||'').toLowerCase():'media';
-      costRows.push({mi:d.mi,media:/media|ads?|paid|spend|google|meta|facebook|search|social/.test(cat)||cc<0?a:0,other:/media|ads?|paid|spend|google|meta|facebook|search|social/.test(cat)||cc<0?0:a})}
-    R.costSource='file';log.push(`Costs: ${fmtN(costRows.length)} rows read from ${S.files.costs}${badc?`, ${badc} unreadable`:''}${cc<0?'. No category column, so all costs are treated as media; platform and loaded CAC will be equal':''}.`)}
-  else{const media=+$('a-media').value||0,other=+$('a-other').value||0;
+      const isMedia=cc<0||(!/agency|creative|tool|team|salar|head|fee|staff|software|retainer/.test(cat)&&/\b(media|ads?|paid|spend|google|meta|facebook|search|social|performance)\b/.test(cat));
+      costRows.push({mi:d.mi,media:isMedia?a:0,other:isMedia?0:a})}
+    if(costRows.length){R.costSource='file'}log.push(`Costs: ${fmtN(costRows.length)} rows read from ${S.files.costs}${badc?`, ${badc} unreadable`:''}${cc<0?'. No category column, so all costs are treated as media; platform and loaded CAC will be equal':''}.`)}
+  if(R.costSource!=='file'){if(costFile)log.push('The costs file could not be read (no usable month and amount), so the typed assumed spend is used if provided.');const media=+$('a-media').value||0,other=+$('a-other').value||0;
     if(media||other){for(let mi=minMi;mi<=maxMi;mi++)costRows.push({mi,media,other});R.costSource='assumed';log.push(`ASSUMED: acquisition spend of ${S.cur}${fmtN(media)} media + ${S.cur}${fmtN(other)} other per month for every month. The data contains no spend, so every CAC and payback figure inherits this number.`)}
     else log.push('No costs file and no assumed spend: CAC and payback need a cost. Add one in step 3 and run again.')}
   const media=new Map(),other=new Map(),costMonths=new Set();
@@ -374,7 +388,7 @@ function analyse(){
     R.customers=first.size;
     // customer stats
     const cs=new Map();for(const o of delivered){const e=cs.get(o.cust)||{n:0,v:0};e.n++;e.v+=net(o);cs.set(o.cust,e)}
-    const vals=[...cs.values()];R.repeat=vals.filter(v=>v.n>1).length/vals.length;R.opc=delivered.length/vals.length;
+    const vals=[...cs.values()];R.repeat=vals.length?vals.filter(v=>v.n>1).length/vals.length:0;R.opc=vals.length?delivered.length/vals.length:0;
     const sorted=vals.map(v=>v.v).sort((a,b)=>b-a);const top=Math.max(1,Math.ceil(sorted.length*.1));R.top10=sorted.slice(0,top).reduce((a,b)=>a+b,0)/(R.rev||1);
     // sensitivity
     const base=R.costSource==='assumed'?(+$('a-media').value||0)+(+$('a-other').value||0):null;
@@ -460,6 +474,7 @@ function monthTable(R,cac){
 function renderCohort(R){
   if(!R.hasCust){$('p-cohort').innerHTML='<h2>Cohorts and payback</h2><p class="warnbox">Needs a customer id column (and a real one: see the log on the Data tab).</p>';return}
   const ages=R.ages;
+  if(!ages.length){$('p-cohort').innerHTML='<h2>Cohorts and payback</h2><p class="warnbox">No cohort has a full month of observation yet. The latest month is treated as incomplete, so at least two months of data are needed.</p>';return}
   const thin=R.pool.map(n=>n<100);
   let sens='';
   if(R.cac!=null)sens=`<h3>What if the spend were different? <span class="tag assumed">sensitivity</span></h3>
@@ -552,7 +567,7 @@ function renderCalc(R){
   <div class="grid2">
    <div><h3>Can a fee pay for itself?</h3>
    ${plain('If an agency or consultant charges a monthly fee, the client only gains when the extra sales it creates leave at least that much gross profit. The calculator works out how much extra revenue, and what percentage lift, is needed just to break even.')}
-   <div class="row"><div><label>Monthly fee</label><input id="c-fee" type="number" value="60000"></div><div><label>Client monthly revenue</label><input id="c-rev" type="number" value="${Math.round(R.months.length?R.rev/R.months.filter(m=>m.rev>0).length:1000000)}"></div><div><label>Gross margin %</label><input id="c-gm" type="number" value="${R.margin?(R.margin*100).toFixed(1):30}" step="0.1"></div></div><div id="c-out1"></div></div>
+   <div class="row"><div><label>Monthly fee</label><input id="c-fee" type="number" value="60000"></div><div><label>Client monthly revenue</label><input id="c-rev" type="number" value="${Math.round(R.months.some(m=>m.rev>0)?R.rev/R.months.filter(m=>m.rev>0).length:1000000)}"></div><div><label>Gross margin %</label><input id="c-gm" type="number" value="${R.margin?(R.margin*100).toFixed(1):30}" step="0.1"></div></div><div id="c-out1"></div></div>
    <div><h3>How big must an A/B test be?</h3>
    ${plain('To tell a real improvement from luck you need enough visitors. Think of flipping a coin: ten flips cannot prove a coin is slightly bent, ten thousand can. The smaller the improvement you hope to detect, the more visitors you need.')}
    <div class="row"><div><label>Baseline conversion %</label><input id="c-base" type="number" value="3" step="0.1"></div><div><label>Relative lift to detect %</label><input id="c-lift" type="number" value="10" step="1"></div><div><label>Visitors per day</label><input id="c-vis" type="number" value="8000"></div></div><div id="c-out2"></div></div>
@@ -562,9 +577,9 @@ function renderCalc(R){
    <div><h3>Fee scenarios</h3><div class="row"><div><label>Monthly fee</label><input id="c-fee2" type="number" value="150000"></div><div><label>Revenue</label><input id="c-rev2" type="number" value="4000000"></div><div><label>Margin %</label><input id="c-gm3" type="number" value="28"></div></div><div id="c-out4"></div></div>
   </div>`;
   const run=()=>{
-    const fee=+$('c-fee').value,rev=+$('c-rev').value,gm=+$('c-gm').value/100;
+    const fee=Math.max(0,+$('c-fee').value),rev=+$('c-rev').value,gm=+$('c-gm').value/100;
     $('c-out1').innerHTML=gm>0&&rev>0?`<p>At a ${(gm*100).toFixed(1)}% margin, a fee of ${money(fee)} needs about <b>${money(fee/gm)}</b> of extra revenue a month, which is <b>${pct(fee/(gm*rev))}</b> of current revenue.</p>`:'<p class="note">Enter revenue and margin.</p>';
-    const b=(+$('c-base').value)/100,l=(+$('c-lift').value)/100,v=+$('c-vis').value,n=nPerArm(b,l);
+    const b=(+$('c-base').value)/100,l=(+$('c-lift').value)/100,v=Math.max(0,+$('c-vis').value),n=nPerArm(b,l);
     $('c-out2').innerHTML=isFinite(n)?`<p><b>${fmtN(n)}</b> visitors per version (${fmtN(2*n)} in total)${v?`, about <b>${Math.ceil(2*n/v)}</b> days at ${fmtN(v)} a day. In 30 days the smallest lift you could reliably detect is about <b>${pct(minLift(b,Math.floor(15*v)))}</b>.`:'.'}</p><p class="note">Two versions, 5% significance, 80% power, even split.</p>`:'<p class="note">Check the inputs: baseline must be between 0 and 100% and baseline × (1 + lift) below 100%.</p>';
     const g2=+$('c-gm2').value/100;$('c-out3').innerHTML=g2>0?`<p>Break-even ROAS is <b>${(1/g2).toFixed(2)}x</b>: each ${S.cur}1 of ads must bring about ${S.cur}${(1/g2).toFixed(2)} of sales.</p>`:'<p class="note">Enter a positive margin.</p>';
     const f2=+$('c-fee2').value,r2=+$('c-rev2').value,m2=+$('c-gm3').value/100;
@@ -582,7 +597,7 @@ function renderMethod(R){
   <li><b>Break-even ROAS</b>: 1 divided by gross margin.</li>
   <li><b>Payback</b>: the age at which pooled, observed cumulative gross profit per customer reaches the weighted loaded CAC, interpolated between months. Not a formula based on an assumed repeat rate.</li>
   <li><b>Cohort ages</b> only include cohorts with a full month of observation; the latest month is treated as incomplete.</li></ul>
-  <h3>Limits</h3><ul><li>Descriptive only: nothing here shows that advertising caused a sale.</li><li>Gross profit excludes delivery, payment fees, support and returns handling.</li><li>If a figure carries an <i>assumed</i> tag, change the assumption and rerun before relying on it.</li><li>Large files: the page reads the whole file into memory. A few hundred thousand rows is comfortable; use the max-rows box for bigger files.</li></ul>
+  <h3>Limits</h3><ul><li>Descriptive only: nothing here shows that advertising caused a sale.</li><li>Gross profit excludes delivery, payment fees, support and returns handling.</li><li>If a figure carries an <i>assumed</i> tag, change the assumption and rerun before relying on it.</li><li>Large files: the page reads the whole file into memory. About 300,000 rows loads and analyses in a couple of seconds; use the max-rows box for bigger files.</li></ul>
   <h3>Glossary</h3>${table(['Term','Meaning'],[['COGS','Cost of goods sold: what the product cost you.'],['Gross margin','Share of each sale left after product cost. Not profit.'],['Cohort','Customers who first bought in the same month.'],['RTO','Return to origin: a delivery that failed and came back.'],['Ledger','Finance team record of revenue actually earned.'],['Synthetic data','Data produced by a program; contains only the patterns its author put in.']])}`}
 
 /* ============ run + export ============ */

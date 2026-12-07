@@ -63,4 +63,14 @@ The engine logic was ported from `analytics-core`, so the first test is agreemen
 
 ## 7. QA log
 
-Recorded below after the independent test pass.
+An independent agent attacked the app with messy inputs (delimiters, BOMs, Indian money and date formats, impossible dates, item-level rows, tiny and customer-less files, 300k rows, mobile and dark mode). It found 16 issues; none touched the core arithmetic, and the clean-path checks (calculators, reconciliation classes, sensitivity monotonicity, XSS escaping) passed.
+
+Fixed after that pass:
+- Crash above about 120,000 rows (argument-spread limit). 300,000 rows now loads and analyses in under a second.
+- "Rs. 500" and "Rs.1,23,456" were read as 0.5 and 0.12: a silent error. Money parsing now handles prefixes, Unicode minus, trailing minus and European formats.
+- Blank customer ids and duplicate order ids are now logged; a setting chooses between items-of-one-order, double export, or leave as is.
+- "Not delivered", "shipped" and "out for delivery" no longer count as delivered revenue.
+- Cost files with months like "Jan-2025" or "01/2025" are readable; an unreadable cost file falls back to the typed spend with a log line.
+- Cost categories no longer match inside words (for example "headcount"), NaN text in edge cases, calculator input checks, and dark-mode button contrast.
+
+Left as known behaviour: warm-up removes the excluded customers' orders from every headline figure (it is logged); Excel serial dates and unix timestamps are not parsed (rows are skipped and logged); extreme outliers are accepted without a warning.
