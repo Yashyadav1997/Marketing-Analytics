@@ -116,6 +116,16 @@ d2c-analytics unit-economics --orders qc-data/orders.csv --costs qc-data/costs.c
 
 The converter was written from the dataset page's feature list and tested only on a file I generated with plausible headers. It prints the column mapping it chose and stops with the real header list if a required column is missing, so the first run doubles as a check. Use `--from-year` or `--max-rows` because the full file is very large. Cost of goods is taken as revenue minus profit; the media budget is an assumption you supply.
 
+### Option B3: India E-commerce Orders & Returns 2024-2026 (synthetic, CC0) - works with the d2c tools
+
+About 90,000 orders and 19,892 customers across 32 cities, Jan 2024 to Sep 2026, one row per item, with a real `customer_id` (checked on the downloaded file's column list). Converter: `examples/india_orders_returns_to_orders.py`. It collapses items into orders, nets refunds, treats orders with every item returned as `returned`, and prints which rule it used for coupons. Cost of goods and marketing spend are assumptions you supply. Use `--signup-from 2024-01-01` to avoid customers who joined before the data starts looking "new".
+
+```bash
+python3 d2c-analytics/examples/india_orders_returns_to_orders.py india_ecommerce_orders_returns.csv \
+    --out in-data --signup-from 2024-01-01 --monthly-media 300000
+d2c-analytics unit-economics --orders in-data/orders.csv --costs in-data/costs.csv --window 3
+```
+
 ### Option C: your own business or a client's (the real test)
 
 Map exports to the four files. Extra columns are ignored.
