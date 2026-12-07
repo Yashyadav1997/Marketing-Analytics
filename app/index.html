@@ -80,7 +80,7 @@ footer{color:var(--mute);font-size:.8rem;margin-top:30px}
   </div>
   <p style="margin:12px 0 0"><button id="b-sample" class="ghost">Load sample data (invented)</button>
   <span class="note"> Orders, costs, plus a ledger and analytics export with deliberate defects, so every tab has something to show.</span></p>
-  <div id="loadmsg"></div>
+  <div id="loadmsg"></div><p id="samplelinks" class="note"></p>
 </section>
 
 <section class="card noprint hide" id="mapcard">
@@ -636,7 +636,8 @@ function makeSample(){
   for(let i=0;i<200;i++)an.push(`PV${i},0,page_view`);
   return {orders:rows.join('\n'),costs:costs.join('\n'),ledger:ledger.join('\n'),analytics:an.join('\n')}}
 $('b-sample').onclick=async()=>{const s=makeSample();for(const k of ['orders','costs','ledger','analytics'])await ingest(k,s[k],'sample-'+k+'.csv');
-  $('a-media').value='';$('runmsg').textContent='Sample loaded. Press Run analysis.'};
+  $('a-media').value='';$('runmsg').textContent='Sample loaded. Press Run analysis.';
+  $('samplelinks').innerHTML='Save the sample files to try elsewhere: '+['orders','costs','ledger','analytics'].map(k=>`<a download="sample-${k}.csv" href="${URL.createObjectURL(new Blob([s[k]],{type:'text/csv'}))}">${k}.csv</a>`).join(' · ')};
 </script>
 </body>
 </html>

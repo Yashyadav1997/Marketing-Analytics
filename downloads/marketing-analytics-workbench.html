@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Analytics Workbench</title>
+<style>
+:root{--onacc:#fff;--bg:#f6f5f1;--card:#fff;--ink:#1d2327;--mute:#5b6770;--line:#dcd9d0;--accent:#1f5f8b;--accent2:#b5532a;--good:#2f7d4f;--warn:#8a5600;--bad:#b3261e;--soft:#eef3f7;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--onacc:#0b1a24;--bg:#14181b;--card:#1c2226;--ink:#e6e9ea;--mute:#98a4ab;--line:#2f393f;--accent:#6bb0dc;--accent2:#e59a72;--good:#6cc58d;--warn:#e3b04b;--bad:#f0877f;--soft:#222c32}}
+:root[data-theme="dark"]{--onacc:#0b1a24;--bg:#14181b;--card:#1c2226;--ink:#e6e9ea;--mute:#98a4ab;--line:#2f393f;--accent:#6bb0dc;--accent2:#e59a72;--good:#6cc58d;--warn:#e3b04b;--bad:#f0877f;--soft:#222c32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+header{padding:28px 0 10px}
+h1{font-size:1.55rem;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:0 0 8px}
+h3{font-size:.98rem;margin:18px 0 6px}
+.sub{color:var(--mute);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.row>*{flex:1 1 190px;min-width:0}
+label{display:block;font-size:.8rem;color:var(--mute);margin-bottom:3px}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=file]{padding:5px}
+input[type=checkbox]{width:auto}
+button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:var(--onacc);border-radius:6px;padding:8px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mute)}
+.drop.over{border-color:var(--accent);background:var(--soft)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:18px}
+.tabs button{background:transparent;color:var(--mute);border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;padding:7px 12px}
+.tabs button.on{background:var(--card);color:var(--ink);border-color:var(--line);margin-bottom:-1px}
+.panel{display:none}.panel.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0}
+.kpi{background:var(--soft);border-radius:8px;padding:10px 12px}
+.kpi b{display:block;font-size:1.25rem;line-height:1.2}
+.kpi span{font-size:.76rem;color:var(--mute)}
+.tag{display:inline-block;font-size:.68rem;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mute);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.tag.assumed{color:var(--warn);border-color:var(--warn)}
+.tag.observed{color:var(--good);border-color:var(--good)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:.78rem}
+.scroll{overflow-x:auto}
+.find{border-left:4px solid var(--accent);padding:6px 12px;margin:10px 0;background:var(--soft);border-radius:0 8px 8px 0}
+.find.warn{border-color:var(--warn)}.find.bad{border-color:var(--bad)}.find.good{border-color:var(--good)}
+.find p{margin:3px 0}.find .lbl{color:var(--mute);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+.note{color:var(--mute);font-size:.86rem}
+.plain{background:var(--soft);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:.9rem}
+.plain summary{cursor:pointer;color:var(--accent);font-weight:600}
+.warnbox{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:.88rem}
+.errbox{border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:8px 12px;margin:10px 0}
+svg text{fill:var(--mute);font-size:11px}
+.legend span{margin-right:14px;font-size:.8rem;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+code,.mono{font-family:var(--mono);font-size:.84rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.hide{display:none!important}
+.maprow{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+footer{color:var(--mute);font-size:.8rem;margin-top:30px}
+@media print{.noprint,.tabs,header button{display:none!important}.panel{display:block!important;page-break-inside:avoid}body{background:#fff;color:#000}.card{border-color:#bbb}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Marketing Analytics Workbench</h1>
+  <p class="sub">Drop in an order export, add costs if you have them, and get unit economics, cohort payback, segment profiles, ledger reconciliation and consulting calculators. Everything runs in this page. Nothing is uploaded.</p>
+</header>
+
+<section class="card noprint" id="data">
+  <h2>1. Data</h2>
+  <div class="drop" id="drop">Drop CSV files here, or choose them below. An orders file is required; the others are optional.</div>
+  <div class="row" style="margin-top:12px">
+    <div><label>Orders CSV (required)</label><input type="file" id="f-orders" accept=".csv,.txt,.tsv"></div>
+    <div><label>Costs CSV (month, category, amount): optional</label><input type="file" id="f-costs" accept=".csv,.txt"></div>
+    <div><label>Max rows to read (0 = all)</label><input type="number" id="maxrows" value="0" min="0"></div>
+  </div>
+  <p style="margin:12px 0 0"><button id="b-sample" class="ghost">Load sample data (invented)</button>
+  <span class="note"> Orders, costs, plus a ledger and analytics export with deliberate defects, so every tab has something to show.</span></p>
+  <div id="loadmsg"></div><p id="samplelinks" class="note"></p>
+</section>
+
+<section class="card noprint hide" id="mapcard">
+  <h2>2. Match your columns</h2>
+  <p class="note">Guessed from the headers. Correct anything that looks wrong. Only date and order value are strictly needed; customer id unlocks cohorts and payback.</p>
+  <div class="maprow" id="maprow"></div>
+  <div id="statusmap" style="margin-top:10px"></div>
+</section>
+
+<section class="card noprint hide" id="assumecard">
+  <h2>3. Assumptions <span class="tag assumed">typed in by you, not found in data</span></h2>
+  <div class="row">
+    <div><label>Cost of goods, % of order value (if no cost column)</label><input type="number" id="a-cogs" value="70" min="0" max="100" step="1"></div>
+    <div><label>Monthly media spend (if no costs file)</label><input type="number" id="a-media" placeholder="e.g. 300000" min="0"></div>
+    <div><label>Other monthly acquisition cost (agency, creative)</label><input type="number" id="a-other" placeholder="0" min="0"></div>
+    <div><label>Cost matching window (months)</label><select id="a-window"><option>1</option><option>3</option></select></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div><label>Warm-up months to ignore (customers first seen here are not "new")</label><input type="number" id="a-warm" value="0" min="0" max="12"></div>
+    <div><label>Date format when ambiguous</label><select id="a-datefmt"><option value="dmy">Day first (31/12/2025)</option><option value="mdy">Month first (12/31/2025)</option></select></div>
+    <div><label>Currency symbol</label><input id="a-cur" value="₹"></div>
+    <div><label>Payback horizon (months)</label><input type="number" id="a-horizon" value="12" min="3" max="36"></div>
+    <div><label>Repeated order ids mean</label><select id="a-dup"><option value="auto">Items of one order (sum them)</option><option value="first">Double export (keep first row)</option><option value="keep">Leave as separate rows</option></select></div>
+  </div>
+  <p style="margin:12px 0 0"><button id="b-run">Run analysis</button> <span id="runmsg" class="note"></span></p>
+</section>
+
+<div id="results" class="hide">
+  <div class="tabs noprint" id="tabs"></div>
+
+  <div class="panel card on" id="p-summary"></div>
+  <div class="panel card" id="p-econ"></div>
+  <div class="panel card" id="p-cohort"></div>
+  <div class="panel card" id="p-seg"></div>
+  <div class="panel card" id="p-rec"></div>
+  <div class="panel card" id="p-calc"></div>
+  <div class="panel card" id="p-method"></div>
+
+  <p class="noprint"><button id="b-html" class="ghost">Download report (HTML)</button> <button id="b-md" class="ghost">Download summary (Markdown)</button> <button id="b-print" class="ghost">Print / save as PDF</button></p>
+</div>
+
+<footer>Definitions follow the open-source analytics-core engine (loaded vs platform CAC, break-even ROAS = 1 / margin, cohort payback from observed gross profit, reconciliation waterfall). Numbers shown here are descriptive. They do not measure whether advertising caused any sale.</footer>
+</div>
+
+<script>
+"use strict";
+/* ============ helpers ============ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S={tbl:{},map:{},statusMap:{},res:null,cur:'₹',files:{}};
+const fmtN=(x,d=0)=>x==null||!isFinite(x)?'n/a':Number(x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const money=x=>x==null||!isFinite(x)?'n/a':(x<0?'-':'')+S.cur+fmtN(Math.abs(x));
+const pct=(x,d=1)=>x==null||!isFinite(x)?'n/a':(x*100).toFixed(d)+'%';
+const norm=h=>String(h).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const mIdxStr=i=>`${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`;
+
+function parseCSV(text,maxRows){
+  if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+  let nl=text.indexOf('\n');const first=text.slice(0,nl>0?nl:text.length).replace(/"[^"]*"/g,'');
+  let delim=',',best=0;for(const c of [',',';','\t','|']){const n=first.split(c).length;if(n>best){best=n;delim=c}}
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===delim){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(f);f='';if(row.length>1||row[0]!=='')rows.push(row);row=[];if(maxRows&&rows.length>maxRows)break}
+    else f+=ch}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  const headers=(rows.shift()||[]).map(s=>s.trim());
+  return {headers,rows};
+}
+function parseMoney(s){
+  if(s==null)return NaN;s=String(s).trim().replace(/[−–]/g,'-');if(s==='')return NaN;
+  let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}
+  s=s.replace(/^[A-Za-z₹$€£\.\s]+(?=[\d\-])/,'');       // "Rs. 500", "INR 500"
+  if(/-$/.test(s)){neg=!neg;s=s.slice(0,-1)}
+  s=s.replace(/[^0-9.,\-]/g,'');
+  if(/^-/.test(s)){neg=!neg;s=s.slice(1)}
+  const lc=s.lastIndexOf(','),ld=s.lastIndexOf('.');
+  if(lc>=0&&ld>=0){if(lc>ld)s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'')}   // 1.234,56 vs 1,234.56
+  else if(lc>=0){if(/,\d{1,2}$/.test(s)&&(s.match(/,/g)||[]).length===1)s=s.replace(',','.');else s=s.replace(/,/g,'')}
+  const v=parseFloat(s);return isNaN(v)?NaN:(neg?-v:v);
+}
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+function parseDate(s,fmt){ // -> {day, mi} or null
+  s=String(s).trim();let y,m,d,r;
+  if(r=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(s)){y=+r[1];m=+r[2];d=+r[3]}
+  else if(r=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(s)){let a=+r[1],b=+r[2];y=+r[3];
+    if(a>12){d=a;m=b}else if(b>12){m=a;d=b}else if(fmt==='mdy'){m=a;d=b}else{d=a;m=b}}
+  else if(r=/^(\d{4})-(\d{2})$/.exec(s)){y=+r[1];m=+r[2];d=1}
+  else if(r=/^(\d{1,2})[\/-](\d{4})$/.exec(s)){m=+r[1];y=+r[2];d=1}
+  else if((r=/^(\d{1,2})[ -]([A-Za-z]{3,9})[ ,.-]+(\d{4})/.exec(s))&&MON[r[2].slice(0,3).toLowerCase()]){d=+r[1];m=MON[r[2].slice(0,3).toLowerCase()];y=+r[3]}
+  else if((r=/^([A-Za-z]{3,9})[ ,.-]+(\d{1,2})[ ,.-]+(\d{4})/.exec(s))&&MON[r[1].slice(0,3).toLowerCase()]){m=MON[r[1].slice(0,3).toLowerCase()];d=+r[2];y=+r[3]}
+  else if((r=/^([A-Za-z]{3,9})[ ,.-]*(\d{4})$/.exec(s))&&MON[r[1].slice(0,3).toLowerCase()]){m=MON[r[1].slice(0,3).toLowerCase()];y=+r[2];d=1}
+  else return null;
+  if(m<1||m>12||d<1||d>dim(y,m))return null;
+  return {day:Math.round(Date.UTC(y,m-1,d)/864e5),mi:y*12+m-1};
+}
+function invN(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
+  const pl=.02425;let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  q=p-.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+function nPerArm(base,lift,alpha=.05,power=.8){const p1=base*(1+lift);if(!(base>0&&base<1)||lift<=0||p1>=1)return NaN;
+  const za=invN(1-alpha/2),zb=invN(power);return Math.ceil((za+zb)**2*(base*(1-base)+p1*(1-p1))/(p1-base)**2)}
+function minLift(base,n){let lo=1e-6,hi=Math.min(5,(1-1e-9)/base-1);if(nPerArm(base,hi)>n)return Infinity;
+  for(let i=0;i<80;i++){const mid=(lo+hi)/2;if(nPerArm(base,mid)>n)lo=mid;else hi=mid}return hi}
+
+/* ============ column guessing ============ */
+const ROLES=[
+ {k:'order_id',label:'Order id',syn:['order_id','orderid','order_number','order_no','transaction_id','invoice','invoiceno','invoice_no','id']},
+ {k:'customer',label:'Customer id',syn:['customer_id','customerid','customer','user_id','userid','client_id','buyer_id','customer_unique_id','cust_id']},
+ {k:'date',label:'Order date *',syn:['order_date','date','created_at','invoicedate','invoice_date','purchase_date','order_timestamp','order_purchase_timestamp','timestamp','order_time']},
+ {k:'gross',label:'Order value (before discount) *',syn:['gross_value','order_value','gmv','order_total','total_amount','total','amount','revenue','sales','final_amount','price','payment_value','item_total']},
+ {k:'discount',label:'Discount',syn:['discount','discount_amount','coupon_discount','discount_value','promo_discount','coupon_amount']},
+ {k:'cogs',label:'Cost of goods',syn:['cogs','cost_of_goods','product_cost','unit_cost','cost']},
+ {k:'status',label:'Order status',syn:['status','order_status','delivery_status','state']},
+ {k:'signup',label:'Customer signup date',syn:['signup_date','customer_since','registration_date','joined_at','first_seen']}];
+function guess(headers){
+  const used=new Set(),out={};
+  for(const r of ROLES){let best=-1,bs=0;
+    headers.forEach((h,i)=>{if(used.has(i))return;const n=norm(h);let s=0;
+      r.syn.forEach((sy,j)=>{if(n===sy)s=Math.max(s,10-j*.1);else if(n.includes(sy)&&sy.length>3)s=Math.max(s,4-j*.05)});
+      if(s>bs){bs=s;best=i}});
+    out[r.k]=best;if(best>=0)used.add(best)}
+  return out;
+}
+const classify=v=>{v=String(v).toLowerCase();
+  if(/out\s*for|pending|transit|process|dispatch|shipped|placed|packed/.test(v))return'ignore';
+  if(/not\s*deliver|undeliver|fail|rto|ndr|lost|damag|reject|cancel|refus|declin|abandon/.test(v))return'cancelled';
+  if(/return|refund|replace/.test(v))return'returned';
+  if(/deliver|complet|fulfil|success|closed|done|received/.test(v))return'delivered';
+  return'ignore'};
+
+/* ============ loading ============ */
+function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(file)})}
+async function ingest(kind,text,name){
+  const maxRows=+$('maxrows').value||0;
+  const t=parseCSV(text,maxRows);
+  if(!t.headers.length||!t.rows.length){msg(`${name||kind}: no data rows found.`,'err');return}
+  S.tbl[kind]=t;S.files[kind]=name||kind;
+  msg(`Loaded ${kind}: ${fmtN(t.rows.length)} rows, ${t.headers.length} columns${maxRows&&t.rows.length>=maxRows?' (capped at max rows)':''}.`,'ok',kind);
+  if(kind==='orders')setupMapping();
+  if(kind==='costs'){setupCostMap()}
+  if(kind==='analytics'||kind==='ledger')setupRecMap();
+}
+const msgs={};
+function msg(t,type,key){msgs[key||t]={t,type};$('loadmsg').innerHTML=Object.values(msgs).map(m=>`<p class="${m.type==='err'?'errbox':'note'}" style="margin:6px 0">${esc(m.t)}</p>`).join('')}
+async function takeFiles(list,forceKind){
+  for(const f of list){
+    const text=await readFile(f);const n=f.name.toLowerCase();
+    let kind=forceKind||(/cost|spend/.test(n)?'costs':/ledger|finance/.test(n)?'ledger':/analytic|ga4|event/.test(n)?'analytics':'orders');
+    await ingest(kind,text,f.name);
+  }
+}
+$('f-orders').onchange=e=>takeFiles(e.target.files,'orders');
+$('f-costs').onchange=e=>takeFiles(e.target.files,'costs');
+const drop=$('drop');
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>takeFiles(e.dataTransfer.files));
+
+/* ============ mapping UI ============ */
+function opt(headers,sel,none='(none)'){return `<option value="-1">${none}</option>`+headers.map((h,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(h)}</option>`).join('')}
+function setupMapping(){
+  const t=S.tbl.orders;S.map=guess(t.headers);
+  $('maprow').innerHTML=ROLES.map(r=>`<div><label>${r.label}</label><select data-role="${r.k}">${opt(t.headers,S.map[r.k])}</select></div>`).join('');
+  $('maprow').querySelectorAll('select').forEach(s=>s.onchange=()=>{S.map[s.dataset.role]=+s.value;if(s.dataset.role==='status')buildStatusMap()});
+  buildStatusMap();
+  ['mapcard','assumecard'].forEach(i=>$(i).classList.remove('hide'));
+  $('runmsg').textContent='';
+}
+function buildStatusMap(){
+  const t=S.tbl.orders,c=S.map.status,box=$('statusmap');
+  if(c<0){box.innerHTML='<p class="note">No status column: every order is treated as delivered.</p>';S.statusMap={};return}
+  const cnt=new Map();for(const r of t.rows){const v=(r[c]||'').trim();cnt.set(v,(cnt.get(v)||0)+1)}
+  const vals=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,40);
+  S.statusMap={};vals.forEach(([v])=>S.statusMap[v]=classify(v));
+  box.innerHTML='<label>Status values (what each means here; "ignore" drops those rows)</label><div class="maprow">'+vals.map(([v,n])=>`<div><label>${esc(v||'(blank)')} · ${fmtN(n)} rows</label><select data-sv="${esc(v)}">${['delivered','cancelled','returned','ignore'].map(o=>`<option${o===S.statusMap[v]?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')+'</div>'+(cnt.size>40?'<p class="note">More than 40 distinct statuses: only the 40 most common are mapped; others are ignored.</p>':'');
+  box.querySelectorAll('select').forEach(s=>s.onchange=()=>S.statusMap[s.dataset.sv]=s.value);
+}
+S.costMap={};
+function setupCostMap(){/* guessed at run time */}
+function setupRecMap(){/* guessed at run time */}
+
+/* ============ normalise ============ */
+function buildOrders(log){
+  const t=S.tbl.orders,m=S.map,fmt=$('a-datefmt').value,cogsPct=(+$('a-cogs').value||0)/100;
+  if(m.date<0||m.gross<0)throw new Error('Choose the date column and the order value column first.');
+  const hasStatus=m.status>=0;let out=[],bad={date:0,value:0,status:0,neg:0};
+  for(let ri=0;ri<t.rows.length;ri++){const r=t.rows[ri];
+    const d=parseDate(r[m.date],fmt);if(!d){bad.date++;continue}
+    const g=parseMoney(r[m.gross]);if(!isFinite(g)){bad.value++;continue}
+    if(g<0){bad.neg++;continue}
+    let st='delivered';if(hasStatus){st=S.statusMap[(r[m.status]||'').trim()]||'ignore';if(st==='ignore'){bad.status++;continue}}
+    let disc=m.discount>=0?parseMoney(r[m.discount]):0;if(!isFinite(disc))disc=0;disc=Math.min(Math.max(disc,0),g);
+    let cg=m.cogs>=0?parseMoney(r[m.cogs]):NaN;const cogsObserved=isFinite(cg);if(!cogsObserved)cg=g*cogsPct;
+    out.push({id:m.order_id>=0?(r[m.order_id]||'').trim():'',cust:m.customer>=0?(r[m.customer]||'').trim():'',day:d.day,mi:d.mi,gross:g,disc,cogs:cg,st,ri,sg:m.signup>=0?r[m.signup]:null});
+  }
+  log.push(`${fmtN(t.rows.length)} rows read; ${fmtN(out.length)} usable.`);
+  if(bad.date)log.push(`${fmtN(bad.date)} rows skipped: date missing or impossible (for example 31 February).`);
+  if(bad.value)log.push(`${fmtN(bad.value)} rows skipped: order value not a number.`);
+  if(bad.neg)log.push(`${fmtN(bad.neg)} rows skipped: negative order value.`);
+  if(bad.status)log.push(`${fmtN(bad.status)} rows skipped: status marked "ignore".`);
+  // item-level rows -> orders
+  if(m.order_id>=0){const seen=new Map();let dup=0;for(const o of out){if(o.id&&seen.has(o.id))dup++;else if(o.id)seen.set(o.id,1)}
+    const dupMode=$('a-dup').value;
+    if(dupMode==='first'&&dup>0){const sn=new Set(),res=[];for(const o of out){if(o.id){if(sn.has(o.id))continue;sn.add(o.id)}res.push(o)}log.push(`Order id repeats on ${fmtN(dup)} rows; only the first row of each id was kept (double-export mode).`);out=res}
+    else if(dupMode!=='keep'&&dup>0.01*out.length){const g=new Map(),res=[];
+      for(const o of out){if(!o.id){res.push(o);continue}const e=g.get(o.id);
+        if(!e){const c={...o};g.set(o.id,c);res.push(c)}else{e.gross+=o.gross;e.disc+=o.disc;e.cogs+=o.cogs}}
+      log.push(`Order id repeats on ${fmtN(dup)} rows, so rows look like items; they were summed into ${fmtN(res.length)} orders (status taken from the first row of each). If the file is a double export instead, revenue is overstated: set repeated ids to "double export" in step 3.`);out=res}
+    else if(dup>0)log.push(`${fmtN(dup)} duplicate order ids found; kept as separate rows. Check for a double export.`)}
+  if(m.cogs<0)log.push(`ASSUMED: cost of goods = ${(cogsPct*100).toFixed(0)}% of order value (before discount) on every order. Margins below mirror this input.`);
+  else log.push('Cost of goods read from your file (rows with no value fall back to the assumed %).');
+  if(m.discount<0)log.push('No discount column: discounts treated as zero.');
+  // signup exclusion
+  if(m.signup>=0&&m.customer>=0){}
+  return out;
+}
+
+/* ============ analysis ============ */
+function analyse(){
+  const log=[];const raw=buildOrders(log);
+  S.cur=$('a-cur').value||'';
+  const warm=+$('a-warm').value||0,win=+$('a-window').value||1,hor=+$('a-horizon').value||12;
+  const hasCust=S.map.customer>=0;
+  let orders=raw;
+  // customer guard
+  let custOK=hasCust;
+  if(hasCust){const set=new Set();for(const o of orders)if(o.cust)set.add(o.cust);
+    if(set.size<50||set.size<0.005*orders.length){custOK=false;log.push(`Customer column has only ${fmtN(set.size)} distinct values across ${fmtN(orders.length)} orders, so it is probably not a real customer id (it may be a segment such as user type). Cohort and payback analysis is switched off. Pick a different column or use the segment tab.`)}
+    else log.push(`${fmtN(set.size)} distinct customers.`)}
+  else log.push('No customer id column: cohort, payback and repeat analysis are unavailable. Order-level and segment analysis still work.');
+  if(custOK){const b4=orders.length;orders=orders.filter(o=>o.cust);if(orders.length<b4)log.push(`${fmtN(b4-orders.length)} orders have a blank customer id and were left out of the analysis (customer-level work needs an id).`)}
+  let minMi=Infinity,maxMi=-Infinity,maxDay=-Infinity;for(const o of orders){if(o.mi<minMi)minMi=o.mi;if(o.mi>maxMi)maxMi=o.mi;if(o.day>maxDay)maxDay=o.day}
+  if(!orders.length)throw new Error('No usable orders after cleaning. Check the date and value columns and the status mapping.');
+  // first delivered per customer
+  let first=new Map();
+  if(custOK){for(const o of orders)if(o.st==='delivered'){const f=first.get(o.cust);if(f===undefined||o.day<f)first.set(o.cust,o.day)}
+    if(warm>0){const cut=minMi+warm,drop=new Set();for(const [c,d] of first){const mi=Math.floor(new Date(d*864e5).getUTCFullYear()*12+new Date(d*864e5).getUTCMonth());if(mi<cut)drop.add(c)}
+      const before=orders.length;orders=orders.filter(o=>!drop.has(o.cust));first=new Map([...first].filter(([c])=>!drop.has(c)));
+      log.push(`Warm-up: ${fmtN(drop.size)} customers first seen in the first ${warm} month(s) were excluded with their ${fmtN(before-orders.length)} orders, because we cannot tell whether they were genuinely new.`)}}
+  const delivered=orders.filter(o=>o.st==='delivered');
+  const net=o=>o.gross-o.disc,gp=o=>o.gross-o.disc-o.cogs;
+  const R={log,orders,delivered,custOK,minMi,maxMi,hor,win};
+  // headline
+  const cnt={delivered:0,cancelled:0,returned:0};orders.forEach(o=>cnt[o.st]++);
+  R.cnt=cnt;R.n=orders.length;
+  R.rev=delivered.reduce((a,o)=>a+net(o),0);R.gp=delivered.reduce((a,o)=>a+gp(o),0);
+  R.gross=orders.reduce((a,o)=>a+o.gross,0);R.disc=orders.reduce((a,o)=>a+o.disc,0);
+  R.margin=R.rev?R.gp/R.rev:null;R.aov=delivered.length?R.rev/delivered.length:null;
+  R.discRate=R.gross?R.disc/R.gross:null;
+  R.cogsObserved=S.map.cogs>=0;
+  // costs
+  const costFile=S.tbl.costs;let costRows=[];R.costSource='none';
+  if(costFile){const h=costFile.headers.map(norm);
+    const ci=n=>h.findIndex(x=>n.includes(x));
+    let mc=h.findIndex(x=>x==='month'||x==='date'||x==='period'),cc=h.findIndex(x=>x==='category'||x==='type'||x==='channel'||x==='cost_type'),ac=h.findIndex(x=>x==='amount'||x==='spend'||x==='cost'||x==='value');
+    if(mc<0)mc=0;if(ac<0)ac=h.length-1;
+    let badc=0;
+    for(const r of costFile.rows){const d=parseDate(r[mc],$('a-datefmt').value);const a=parseMoney(r[ac]);if(!d||!isFinite(a)){badc++;continue}
+      const cat=cc>=0?(r[cc]||'').toLowerCase():'media';
+      const isMedia=cc<0||(!/agency|creative|tool|team|salar|head|fee|staff|software|retainer/.test(cat)&&/\b(media|ads?|paid|spend|google|meta|facebook|search|social|performance)\b/.test(cat));
+      costRows.push({mi:d.mi,media:isMedia?a:0,other:isMedia?0:a})}
+    if(costRows.length){R.costSource='file'}log.push(`Costs: ${fmtN(costRows.length)} rows read from ${S.files.costs}${badc?`, ${badc} unreadable`:''}${cc<0?'. No category column, so all costs are treated as media; platform and loaded CAC will be equal':''}.`)}
+  if(R.costSource!=='file'){if(costFile)log.push('The costs file could not be read (no usable month and amount), so the typed assumed spend is used if provided.');const media=+$('a-media').value||0,other=+$('a-other').value||0;
+    if(media||other){for(let mi=minMi;mi<=maxMi;mi++)costRows.push({mi,media,other});R.costSource='assumed';log.push(`ASSUMED: acquisition spend of ${S.cur}${fmtN(media)} media + ${S.cur}${fmtN(other)} other per month for every month. The data contains no spend, so every CAC and payback figure inherits this number.`)}
+    else log.push('No costs file and no assumed spend: CAC and payback need a cost. Add one in step 3 and run again.')}
+  const media=new Map(),other=new Map(),costMonths=new Set();
+  for(const c of costRows){media.set(c.mi,(media.get(c.mi)||0)+c.media);other.set(c.mi,(other.get(c.mi)||0)+c.other);costMonths.add(c.mi)}
+  R.hasCost=costRows.length>0;
+  // monthly
+  const newBy=new Map();for(const d of first.values()){const dt=new Date(d*864e5);const mi=dt.getUTCFullYear()*12+dt.getUTCMonth();newBy.set(mi,(newBy.get(mi)||0)+1)}
+  const rev=new Map(),gpm=new Map(),fgp=new Map(),ordM=new Map(),canM=new Map(),retM=new Map();
+  const add=(mp,k,v)=>mp.set(k,(mp.get(k)||0)+v);
+  for(const o of orders){add(ordM,o.mi,1);if(o.st==='cancelled')add(canM,o.mi,1);if(o.st==='returned')add(retM,o.mi,1)}
+  for(const o of delivered){add(rev,o.mi,net(o));add(gpm,o.mi,gp(o));if(custOK&&o.day===first.get(o.cust))add(fgp,o.mi,gp(o))}
+  const months=[...new Set([...rev.keys(),...ordM.keys(),...(custOK?costMonths:[])])].sort((a,b)=>a-b).filter(m=>m>=minMi&&m<=maxMi);
+  R.months=months.map(mi=>{
+    let nw=0,mw=0,ow=0;for(let k=0;k<win;k++){nw+=newBy.get(mi-k)||0;mw+=media.get(mi-k)||0;ow+=other.get(mi-k)||0}
+    const r=rev.get(mi)||0,g=gpm.get(mi)||0,gm=r?g/r:null,has=costMonths.has(mi);
+    return{mi,m:mIdxStr(mi),orders:ordM.get(mi)||0,cancel:(canM.get(mi)||0)/(ordM.get(mi)||1),ret:(retM.get(mi)||0)/(ordM.get(mi)||1),
+      newc:newBy.get(mi)||0,media:media.get(mi)||0,other:other.get(mi)||0,
+      pcac:custOK&&nw&&has?mw/nw:null,lcac:custOK&&nw&&has?(mw+ow)/nw:null,rev:r,gp:g,gm,be:gm&&gm>0?1/gm:null,
+      fgp:newBy.get(mi)?(fgp.get(mi)||0)/newBy.get(mi):null}});
+  // cohorts
+  if(custOK){
+    const cohortOf=new Map();for(const [c,d] of first){const dt=new Date(d*864e5);cohortOf.set(c,dt.getUTCFullYear()*12+dt.getUTCMonth())}
+    const members=new Map();for(const mi of cohortOf.values())add(members,mi,1);
+    const byAge=new Map();
+    for(const o of delivered){const cm=cohortOf.get(o.cust);if(cm===undefined)continue;const age=o.mi-cm;if(!byAge.has(cm))byAge.set(cm,new Map());add(byAge.get(cm),age,gp(o))}
+    const lastComplete=new Date(maxDay*864e5);const lc=lastComplete.getUTCFullYear()*12+lastComplete.getUTCMonth()-1;
+    const coh=new Map();
+    for(const [cm,n] of members){const maxAge=lc-cm;if(maxAge<0)continue;let cum=0;const curve=[];for(let a=0;a<=maxAge;a++){cum+=(byAge.get(cm)?.get(a)||0);curve.push(cum/n)}coh.set(cm,{n,curve})}
+    R.cohorts=coh;
+    const ages=[],curve=[],pool=[];
+    for(let a=0;a<=hor;a++){let num=0,den=0;for(const {n,curve:c} of coh.values())if(c.length>a){num+=c[a]*n;den+=n}if(!den)break;ages.push(a);curve.push(num/den);pool.push(den)}
+    R.ages=ages;R.curve=curve;R.pool=pool;
+    const lcacBy=new Map(R.months.map(r=>[r.mi,r.lcac]));let cn=0,cd=0;
+    for(const [cm,{n}] of coh){const c=lcacBy.get(cm);if(c!=null){cn+=c*n;cd+=n}}
+    R.cac=cd?cn/cd:null;
+    R.payback=payback(R.cac,ages,curve);
+    R.customers=first.size;
+    // customer stats
+    const cs=new Map();for(const o of delivered){const e=cs.get(o.cust)||{n:0,v:0};e.n++;e.v+=net(o);cs.set(o.cust,e)}
+    const vals=[...cs.values()];R.repeat=vals.length?vals.filter(v=>v.n>1).length/vals.length:0;R.opc=vals.length?delivered.length/vals.length:0;
+    const sorted=vals.map(v=>v.v).sort((a,b)=>b-a);const top=Math.max(1,Math.ceil(sorted.length*.1));R.top10=sorted.slice(0,top).reduce((a,b)=>a+b,0)/(R.rev||1);
+    // sensitivity
+    const base=R.costSource==='assumed'?(+$('a-media').value||0)+(+$('a-other').value||0):null;
+    R.sens=[.5,1,2,4].map(k=>({k,cac:R.cac!=null?R.cac*k:null,pb:R.cac!=null?payback(R.cac*k,ages,curve):null,budget:base?base*k:null}));
+    // early signal: warm-up warning
+    const nm=R.months.filter(r=>r.newc>0);if(nm.length>6&&warm===0){const med=[...nm.slice(1,7).map(r=>r.newc)].sort((a,b)=>a-b)[3];if(nm[0].newc>2.5*med)log.push(`Warning: the first month has ${nm[0].newc} "new" customers against about ${med} in the months after. This usually means existing customers were counted as new because the export starts mid-history. Try a warm-up of 1 to 3 months.`)}
+  }
+  R.hasCust=custOK;
+  S.res=R;
+  return R;
+}
+function payback(cac,ages,curve){if(cac==null)return null;let prev=0;for(let i=0;i<ages.length;i++){const v=curve[i];if(v>=cac)return i===0?0:(i-1)+(cac-prev)/(v-prev);prev=v}return null}
+
+/* ============ rendering ============ */
+const TABS=[['summary','Summary'],['econ','Unit economics'],['cohort','Cohorts & payback'],['seg','Segments'],['rec','Reconciliation'],['calc','Calculators'],['method','Data & method']];
+function plain(t){return `<details class="plain"><summary>In plain words</summary><p>${t}</p></details>`}
+const tag=(t)=>`<span class="tag ${t}">${t}</span>`;
+function kpi(v,l,t){return `<div class="kpi"><b>${v}</b><span>${l}${t?' '+tag(t):''}</span></div>`}
+function table(head,rows,cls=''){return `<div class="scroll"><table class="${cls}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+
+function svgLine(series,{w=640,h=240,xl=[],yfmt=fmtN,hline=null,bars=null}={}){
+  const pad={l:56,r:12,t:12,b:26};const n=Math.max(...series.map(s=>s.v.length),bars?bars.v.length:0);if(n<1)return'';
+  let all=series.flatMap(s=>s.v.filter(x=>x!=null&&isFinite(x)));if(hline!=null)all.push(hline);
+  let ymax=Math.max(...all,1e-9),ymin=Math.min(0,...all);if(ymax===ymin)ymax=ymin+1;
+  const X=i=>pad.l+(n===1?(w-pad.l-pad.r)/2:i*(w-pad.l-pad.r)/(n-1)),Y=v=>pad.t+(h-pad.t-pad.b)*(1-(v-ymin)/(ymax-ymin));
+  let g='';for(let k=0;k<=4;k++){const v=ymin+(ymax-ymin)*k/4,y=Y(v);g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pad.l-6}" y="${y+4}" text-anchor="end">${esc(yfmt(v))}</text>`}
+  const step=Math.ceil(n/8);xl.forEach((l,i)=>{if(i%step===0)g+=`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${esc(l)}</text>`});
+  let b='';if(bars){const bw=Math.max(2,(w-pad.l-pad.r)/n*.6);const bm=Math.max(...bars.v,1);bars.v.forEach((v,i)=>{const bh=(h-pad.t-pad.b)*.35*v/bm;b+=`<rect x="${X(i)-bw/2}" y="${h-pad.b-bh}" width="${bw}" height="${bh}" fill="${bars.c}" opacity=".28"/>`})}
+  let l='';series.forEach(s=>{let d='',pen=false;s.v.forEach((v,i)=>{if(v==null||!isFinite(v)){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});l+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2"/>`;s.v.forEach((v,i)=>{if(v!=null&&isFinite(v)&&n<=40)l+=`<circle cx="${X(i)}" cy="${Y(v)}" r="2.5" fill="${s.c}"/>`})});
+  if(hline!=null)l+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${Y(hline)}" y2="${Y(hline)}" stroke="var(--accent2)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img">${g}${b}${l}</svg>`}
+
+function finds(R){
+  const F=[];const add=(lv,title,ev,why,ask,basis)=>F.push({lv,title,ev,why,ask,basis});
+  if(R.cnt.cancelled/R.n>.12)add('warn','Cancellations are high',`${pct(R.cnt.cancelled/R.n)} of orders were cancelled.`,'Cancelled orders consume acquisition cost and fulfilment effort but bring no revenue.','What drives cancellation: payment mode, delivery delay, stock-outs?','observed');
+  if(R.cnt.returned/R.n>.1)add('warn','Returns are material',`${pct(R.cnt.returned/R.n)} of orders were returned.`,'Returned orders drop out of revenue here, so CAC pays back more slowly than top-line sales suggest.','Is the return rate concentrated in a category or channel?','observed');
+  if(R.discRate>.15)add('warn','Discounts are deep',`Discounts take ${pct(R.discRate)} off list value.`,'Deep discounting pulls margin down and trains buyers to wait for offers.','Which discounts bring new customers, and which only subsidise people who would have bought anyway?','observed');
+  if(R.margin!=null){const be=1/R.margin;add(R.margin<.2?'warn':'good',`Break-even ROAS is ${be.toFixed(2)}x`,`Gross margin is ${pct(R.margin)}, so every ${S.cur}1 of media must bring about ${S.cur}${be.toFixed(2)} of sales before the product cost is covered.`,'This is a floor, not a target: delivery, returns handling and overheads still sit on top.','What ROAS does the business actually target, and does the media plan reach it?',R.cogsObserved?'observed':'assumed')}
+  if(R.hasCust){
+    if(R.repeat!=null)add(R.repeat<.15?'warn':'good',`${pct(R.repeat)} of customers ordered more than once`,`${R.opc.toFixed(2)} delivered orders per customer on average.`,'Repeat behaviour is what turns an expensive first order into a profitable customer.','Is repeat purchase driven by a lifecycle programme or by habit?','observed');
+    if(R.top10>.4)add('warn','Revenue is concentrated',`The top 10% of customers account for ${pct(R.top10)} of revenue.`,'Losing a handful of heavy buyers would move the whole picture.','Who are they, and are they protected by retention effort?','observed');
+    if(R.cac!=null){
+      const pb=R.payback;
+      const txt=pb===null?`Not repaid within ${R.ages[R.ages.length-1]} months of observed gross profit.`:pb<1?'Repaid inside the first order.':`Repaid after about ${pb.toFixed(1)} months.`;
+      add(pb===null?'bad':pb<=6?'good':'warn',`Weighted loaded CAC ${money(R.cac)}: ${txt}`,`Cohorts pooled; payback read from observed cumulative gross profit per customer.`,R.costSource==='assumed'?'The spend behind this CAC was typed in, not observed. Change it in step 3 and the verdict moves. See the sensitivity table on the Cohorts tab.':'Costs came from your file. Check that they include agency, creative and tooling, otherwise CAC is understated.','Is the cost file complete (fees, creative, tools, people)?',R.costSource==='assumed'?'assumed':'observed');
+    }
+  } else add('warn','Customer-level analysis is off','No usable customer id was found.','Without it we cannot tell new from returning buyers, so CAC and payback cannot be computed.','Can the client export a customer or user id (hashed is fine)?','observed');
+  if(R.hasCust&&R.costSource==='none')add('warn','No acquisition cost provided','CAC and payback were not computed.','Payback is the data plus your spend. Without spend the honest answer is: it depends on a number we were not given.','What was spent on media, agency fees, creative and tools each month?','observed');
+  return F}
+function renderFinds(F){return F.map(f=>`<div class="find ${f.lv}"><p><b>${esc(f.title)}</b> ${tag(f.basis)}</p><p><span class="lbl">Evidence</span> ${esc(f.ev)}</p><p><span class="lbl">Why it matters</span> ${esc(f.why)}</p><p><span class="lbl">Ask the client</span> ${esc(f.ask)}</p></div>`).join('')}
+
+function renderAll(){
+  const R=S.res;R.finds=finds(R);
+  $('tabs').innerHTML=TABS.map(([k,l],i)=>`<button data-t="${k}" class="${i?'':'on'}">${l}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+  renderSummary(R);renderEcon(R);renderCohort(R);renderSeg(R);renderRec(R);renderCalc(R);renderMethod(R);
+  $('results').classList.remove('hide');showTab('summary');
+}
+function showTab(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+k))}
+
+function renderSummary(R){
+  const k=[kpi(fmtN(R.n),'orders analysed'),kpi(pct(R.cnt.cancelled/R.n),'cancelled'),kpi(pct(R.cnt.returned/R.n),'returned'),kpi(money(R.rev),'net revenue (delivered)'),kpi(money(R.aov),'average order'),kpi(pct(R.discRate),'discount of list value'),kpi(pct(R.margin),'gross margin',R.cogsObserved?'observed':'assumed'),kpi(R.margin?(1/R.margin).toFixed(2)+'x':'n/a','break-even ROAS')];
+  if(R.hasCust){k.push(kpi(fmtN(R.customers),'customers'),kpi(pct(R.repeat),'ordered again'));if(R.cac!=null)k.push(kpi(money(R.cac),'weighted loaded CAC',R.costSource==='assumed'?'assumed':'observed'),kpi(R.payback==null?'not repaid':R.payback<1?'first order':R.payback.toFixed(1)+' mo','payback',R.costSource==='assumed'?'assumed':'observed'))}
+  $('p-summary').innerHTML=`<h2>Summary</h2><div class="kpis">${k.join('')}</div>
+  ${plain('Every shop wants to know two things: what does a customer cost to win, and how soon do they pay that back? The cards above are the quick answers. A green or amber <b>assumed</b> tag means the number depends on something typed in, not found in the file, so treat it as an illustration until the real figure is supplied.')}
+  <h3>Findings</h3>${renderFinds(R.finds)}
+  <p class="note">Descriptive analysis only. It does not show which channel or ad caused a sale; that needs an experiment.</p>`}
+
+function renderEcon(R){
+  if(!R.hasCust||!R.hasCost){$('p-econ').innerHTML=`<h2>Unit economics</h2><p class="warnbox">${!R.hasCust?'Needs a customer id column.':'Needs a cost: upload a costs file or type an assumed monthly spend in step 3, then run again.'}</p>`+monthTable(R,false);return}
+  const ms=R.months;
+  $('p-econ').innerHTML=`<h2>Unit economics by month</h2>
+  ${plain('<b>CAC</b> is what it costs to win one new customer: spend divided by new customers. <b>Platform CAC</b> counts only ad spend (what the ad dashboard shows). <b>Loaded CAC</b> adds agency, creative and tools, so it is the honest one. <b>Break-even ROAS</b> is 1 divided by the margin: how many rupees of sales each rupee of ads must bring just to cover the product cost.')}
+  <div class="legend"><span><i style="background:var(--accent)"></i>loaded CAC</span><span><i style="background:var(--accent2)"></i>platform CAC</span><span><i style="background:var(--mute);opacity:.4"></i>new customers (bars)</span></div>
+  ${svgLine([{v:ms.map(r=>r.lcac),c:'var(--accent)'},{v:ms.map(r=>r.pcac),c:'var(--accent2)'}],{xl:ms.map(r=>r.m),yfmt:v=>S.cur+fmtN(v),bars:{v:ms.map(r=>r.newc),c:'var(--mute)'}})}
+  ${R.costSource==='assumed'?'<p class="warnbox">Spend here is a flat assumed amount. A CAC that falls over time may simply reflect new-customer counts rising against a fixed number. Do not read it as marketing getting better.</p>':''}
+  ${monthTable(R,true)}`}
+function monthTable(R,cac){
+  const head=cac?['Month','New cust.','Platform CAC','Loaded CAC','Gross margin','Break-even ROAS','1st-order GP / new cust.']:['Month','Orders','Cancelled','Returned','Net revenue','Gross margin'];
+  const rows=R.months.map(r=>cac?[r.m,fmtN(r.newc)+(r.newc>0&&r.newc<30?' *':''),money(r.pcac),money(r.lcac),pct(r.gm),r.be?r.be.toFixed(2)+'x':'n/a',money(r.fgp)]:[r.m,fmtN(r.orders),pct(r.cancel),pct(r.ret),money(r.rev),pct(r.gm)]);
+  return table(head,rows)+(cac?'<p class="note">* fewer than 30 new customers: CAC for that month is noisy.</p>':'')}
+
+function renderCohort(R){
+  if(!R.hasCust){$('p-cohort').innerHTML='<h2>Cohorts and payback</h2><p class="warnbox">Needs a customer id column (and a real one: see the log on the Data tab).</p>';return}
+  const ages=R.ages;
+  if(!ages.length){$('p-cohort').innerHTML='<h2>Cohorts and payback</h2><p class="warnbox">No cohort has a full month of observation yet. The latest month is treated as incomplete, so at least two months of data are needed.</p>';return}
+  const thin=R.pool.map(n=>n<100);
+  let sens='';
+  if(R.cac!=null)sens=`<h3>What if the spend were different? <span class="tag assumed">sensitivity</span></h3>
+  ${plain('The data fixes how much gross profit each customer leaves behind. It does not fix what each customer cost. This table keeps the customers and repeat behaviour exactly as they are and only scales the spend. If the verdict flips from "pays back at once" to "never pays back", the conclusion belongs to the spend figure, not to the data.')}
+  ${table(['Spend vs now','Monthly spend','Cost per new customer','Payback'],R.sens.map(s=>[s.k+'x',s.budget?money(s.budget):'n/a',money(s.cac),s.pb==null?`not within ${ages[ages.length-1]} mo`:s.pb<1?'first order':s.pb.toFixed(1)+' months']))}`;
+  $('p-cohort').innerHTML=`<h2>Cohorts and payback</h2>
+  ${plain('A <b>cohort</b> is everyone who made their first purchase in the same month, followed over time, like a school batch. The curve shows the gross profit each customer has left with you so far. <b>Payback</b> is the month the curve crosses what the customer cost to win. Before that moment you are lending money to your customers.')}
+  <div class="legend"><span><i style="background:var(--accent)"></i>cumulative gross profit per customer</span><span><i style="background:var(--accent2)"></i>loaded CAC (dashed)</span></div>
+  ${svgLine([{v:R.curve,c:'var(--accent)'}],{xl:ages.map(a=>a+'m'),yfmt:v=>S.cur+fmtN(v),hline:R.cac})}
+  ${R.cac==null?'<p class="warnbox">No CAC to compare against: add costs or an assumed spend in step 3.</p>':`<p><b>Weighted loaded CAC ${money(R.cac)}</b> ${tag(R.costSource==='assumed'?'assumed':'observed')}: ${R.payback==null?`not repaid within ${ages[ages.length-1]} months.`:R.payback<1?'repaid inside the first order.':`repaid after about ${R.payback.toFixed(1)} months.`}</p>`}
+  ${table(['Age (months)','Cum. gross profit / customer','Customers pooled'],ages.map((a,i)=>[a,money(R.curve[i]),fmtN(R.pool[i])+(thin[i]?' (thin)':'')]))}
+  <p class="note">Only gross profit is counted: no returns handling, support or delivery cost beyond product cost. The latest month is treated as incomplete and left out. If the pooled curve dips, that is a mix effect from different cohorts contributing at different ages.</p>${sens}`}
+
+function renderSeg(R){
+  const t=S.tbl.orders;const used=new Set(Object.values(S.map));const cand=[];
+  t.headers.forEach((h,i)=>{if(used.has(i))return;const set=new Set();for(let r=0;r<Math.min(t.rows.length,20000);r++){set.add(t.rows[r][i]);if(set.size>60)break}if(set.size>=2&&set.size<=60)cand.push({i,h,n:set.size})});
+  cand.sort((a,b)=>a.n-b.n);
+  const monthOpt={i:-2,h:'Month'};cand.unshift(monthOpt);
+  $('p-seg').innerHTML=`<h2>Segment profile</h2>
+  ${plain('Pick any column (city, payment method, app, category, channel) and see how orders differ across its values: how many are cancelled or returned, how big the basket is, how deep the discount, and how much is left after product cost per delivered order. If every row looks almost identical, that is worth noticing: real businesses rarely behave that uniformly, so it can signal synthetic or heavily processed data.')}
+  <div class="row"><div><label>Group orders by</label><select id="segsel">${cand.map(c=>`<option value="${c.i}">${esc(c.h)}${c.n?` (${c.n} values)`:''}</option>`).join('')}</select></div></div><div id="segout"></div>`;
+  $('segsel').onchange=()=>drawSeg(R);drawSeg(R)}
+function drawSeg(R){
+  const ci=+$('segsel').value,t=S.tbl.orders,g=new Map();
+  for(const o of R.orders){const key=ci===-2?mIdxStr(o.mi):((t.rows[o.ri][ci]||'').trim()||'(blank)');let e=g.get(key);if(!e){e={n:0,can:0,ret:0,del:0,rev:0,gp:0,gross:0,disc:0};g.set(key,e)}
+    e.n++;e.gross+=o.gross;e.disc+=o.disc;if(o.st==='cancelled')e.can++;else if(o.st==='returned')e.ret++;else{e.del++;e.rev+=o.gross-o.disc;e.gp+=o.gross-o.disc-o.cogs}}
+  let rows=[...g.entries()].map(([k,e])=>({k,...e,cr:e.can/e.n,rr:e.ret/e.n,aov:e.del?e.rev/e.del:null,dr:e.gross?e.disc/e.gross:0,cpo:e.del?e.gp/e.del:null}));
+  rows.sort((a,b)=>ci===-2?a.k.localeCompare(b.k):b.n-a.n);const shown=rows.slice(0,40);
+  const big=rows.filter(r=>r.n>=Math.max(30,R.n*.01));let flat='';
+  if(big.length>=3){const sp=a=>Math.max(...a)-Math.min(...a);
+    if(sp(big.map(r=>r.cr))<.01&&sp(big.map(r=>r.rr))<.01&&sp(big.map(r=>r.dr))<.01)flat=`<p class="warnbox">Across the larger groups, cancellation, return and discount rates differ by less than one percentage point. Real data usually shows more spread than this. If the file is synthetic, that is expected; if it is meant to be real, check how it was produced.</p>`}
+  $('segout').innerHTML=flat+table(['Group','Orders','Share','Cancelled','Returned','Avg order','Discount','Contribution / delivered order'],shown.map(r=>[esc(r.k),fmtN(r.n),pct(r.n/R.n),pct(r.cr),pct(r.rr),money(r.aov),pct(r.dr),money(r.cpo)]))+(rows.length>40?`<p class="note">Showing 40 of ${rows.length} groups.</p>`:'')+`<p class="note">Contribution = net order value minus cost of goods${R.cogsObserved?'':' (assumed '+$('a-cogs').value+'% of list value)'}; it ignores delivery, payment fees and advertising.</p>`}
+
+/* reconciliation */
+function renderRec(R){
+  const hdrs=k=>S.tbl[k]?S.tbl[k].headers:[];
+  const g=(k,syn)=>{const h=hdrs(k).map(norm);const i=h.findIndex(x=>syn.includes(x));return i};
+  $('p-rec').innerHTML=`<h2>Reconcile analytics against the ledger</h2>
+  ${plain('Finance has one revenue figure and the website analytics tool has another. They almost never match. This tab lines the two up order by order and sorts the gap into causes: orders analytics never saw, orders counted twice, orders with no id, and small value differences. If large errors point in opposite directions they can cancel out, so a small total gap does not prove the data is right.')}
+  <div class="row noprint"><div><label>Analytics purchase export (transaction_id, value, event_name)</label><input type="file" id="f-an" accept=".csv,.txt"></div>
+  <div><label>Ledger (order_id, net_revenue)</label><input type="file" id="f-led" accept=".csv,.txt"></div></div>
+  <p class="noprint"><label style="display:inline"><input type="checkbox" id="rec-self"> Use delivered orders from the orders file as the ledger</label></p>
+  <div id="recmap" class="row noprint"></div><div id="recout"></div>`;
+  const doit=()=>{try{drawRec()}catch(e){$('recout').innerHTML=`<p class="errbox">${esc(e.message)}</p>`}};
+  $('f-an').onchange=async e=>{await takeFiles(e.target.files,'analytics');renderRecMap();doit()};
+  $('f-led').onchange=async e=>{await takeFiles(e.target.files,'ledger');renderRecMap();doit()};
+  $('rec-self').onchange=doit;renderRecMap();if(S.tbl.analytics&&(S.tbl.ledger))doit()}
+function renderRecMap(){
+  const box=$('recmap');if(!box)return;let h='';
+  if(S.tbl.analytics){const hs=S.tbl.analytics.headers,n=hs.map(norm);const gi=l=>{const i=n.findIndex(x=>l.includes(x));return i};
+    S.rm=S.rm||{};S.rm.av=S.rm.av>=0&&S.rm.avf===S.files.analytics?S.rm.av:gi(['value','revenue','amount','purchase_revenue','total']);S.rm.at=S.rm.at>=0&&S.rm.avf===S.files.analytics?S.rm.at:gi(['transaction_id','order_id','id','tid']);S.rm.ae=S.rm.ae>=0&&S.rm.avf===S.files.analytics?S.rm.ae:gi(['event_name','event','name']);S.rm.avf=S.files.analytics;
+    h+=`<div><label>Analytics: value</label><select data-r="av">${opt(hs,S.rm.av)}</select></div><div><label>Analytics: transaction id</label><select data-r="at">${opt(hs,S.rm.at)}</select></div><div><label>Analytics: event name</label><select data-r="ae">${opt(hs,S.rm.ae)}</select></div>`}
+  if(S.tbl.ledger){const hs=S.tbl.ledger.headers,n=hs.map(norm);const gi=l=>n.findIndex(x=>l.includes(x));
+    S.rm=S.rm||{};if(!(S.rm.lf===S.files.ledger)){S.rm.li=gi(['order_id','id','transaction_id']);S.rm.lv=gi(['net_revenue','revenue','amount','value','total']);S.rm.lf=S.files.ledger}
+    h+=`<div><label>Ledger: order id</label><select data-r="li">${opt(hs,S.rm.li)}</select></div><div><label>Ledger: net revenue</label><select data-r="lv">${opt(hs,S.rm.lv)}</select></div>`}
+  box.innerHTML=h;box.querySelectorAll('select').forEach(s=>s.onchange=()=>{S.rm[s.dataset.r]=+s.value;try{drawRec()}catch(e){$('recout').innerHTML=`<p class="errbox">${esc(e.message)}</p>`}})}
+function drawRec(){
+  const R=S.res;let led=new Map();
+  if($('rec-self')&&$('rec-self').checked){if(!(S.map.order_id>=0))throw new Error('The orders file needs an order id column to be used as a ledger.');for(const o of R.delivered){if(!o.id)continue;led.set(o.id,(led.get(o.id)||0)+o.gross-o.disc)}}
+  else if(S.tbl.ledger&&S.rm&&S.rm.li>=0&&S.rm.lv>=0){const dup=[];for(const r of S.tbl.ledger.rows){const id=(r[S.rm.li]||'').trim(),v=parseMoney(r[S.rm.lv]);if(!id||!isFinite(v))continue;if(led.has(id))dup.push(id);led.set(id,v)}
+    if(dup.length)throw new Error(`Ledger: ${new Set(dup).size} order id value(s) appear more than once, for example ${[...new Set(dup)].slice(0,5).join(', ')}. Fix the ledger and reload.`)}
+  else{$('recout').innerHTML='<p class="note">Choose an analytics file and a ledger file (or tick the box to use your orders file as the ledger).</p>';return}
+  if(!S.tbl.analytics||!(S.rm.av>=0)){$('recout').innerHTML='<p class="note">Choose the analytics purchase export.</p>';return}
+  const A=S.tbl.analytics.rows;let ignored=0,counted=[];const variants={};let formatted=0;
+  for(const r of A){const nm=S.rm.ae>=0?(r[S.rm.ae]||''):null;
+    if(nm!==null&&nm.trim()!==''&&nm.trim().toLowerCase()!=='purchase'){ignored++;if(/purchase|order/i.test(nm))variants[nm]=(variants[nm]||0)+1;continue}
+    const raw=r[S.rm.av];const v=parseMoney(raw);if(!isFinite(v))continue;if(/,/.test(raw||''))formatted++;
+    counted.push({tid:S.rm.at>=0?(r[S.rm.at]||'').trim():'',v})}
+  const byId=new Map();let unm=0,unmN=0;
+  for(const c of counted){if(!c.tid){unm+=c.v;unmN++}else{if(!byId.has(c.tid))byId.set(c.tid,[]);byId.get(c.tid).push(c.v)}}
+  let dupT=0,dupN=0,phT=0,phN=0,diff=0,misN=0;
+  for(const [tid,vs] of byId){for(let i=1;i<vs.length;i++){dupT+=vs[i];dupN++}
+    if(!led.has(tid)){phT+=vs[0];phN++}else{const d=vs[0]-led.get(tid);diff+=d;if(Math.abs(d)>.005*Math.max(led.get(tid),1e-9))misN++}}
+  let untT=0,untN=0;for(const [id,v] of led)if(!byId.has(id)){untT+=v;untN++}
+  const ledT=[...led.values()].reduce((a,b)=>a+b,0),anT=counted.reduce((a,c)=>a+c.v,0);
+  const comps=[['Orders in the ledger that analytics never saw',-untT,untN],['Value differences on matched orders',diff,misN],['Analytics ids that are not in the ledger',phT,phN],['Repeat copies of a transaction id',dupT,dupN],['Purchase rows with no transaction id',unm,unmN]];
+  const gap=anT-ledT,resid=ledT+comps.reduce((a,c)=>a+c[1],0)-anT,grossC=comps.reduce((a,c)=>a+Math.abs(c[1]),0);
+  const off=grossC>0&&Math.abs(gap)<.25*grossC;
+  $('recout').innerHTML=`<div class="kpis">${kpi(money(ledT),'ledger total')}${kpi(money(anT),'analytics total')}${kpi(money(gap),'gap ('+pct(ledT?gap/ledT:null)+')')}</div>
+  ${table(['Step','Amount','Rows'],[['Ledger total',money(ledT),fmtN(led.size)],...comps.map(c=>[c[0],(c[1]>=0?'+':'')+money(c[1]),fmtN(c[2])]),['Analytics total',money(anT),fmtN(counted.length)]])}
+  <p class="note">Check: the pieces explain the gap to within ${money(Math.abs(resid))}.</p>
+  ${off?'<p class="warnbox">The net gap is small against the size of the pieces: errors in opposite directions are cancelling. A near-match here is not proof the tracking is right.</p>':''}
+  ${ignored?`<p class="note">${fmtN(ignored)} analytics rows were not purchase events and were ignored.</p>`:''}
+  ${Object.keys(variants).length?`<p class="warnbox">Event names that look like purchases but were not counted: ${esc(Object.entries(variants).map(([k,v])=>k+' ('+v+')').join(', '))}.</p>`:''}
+  ${formatted?`<p class="note">${fmtN(formatted)} values contained thousands separators and were parsed as numbers.</p>`:''}`}
+
+/* calculators */
+function renderCalc(R){
+  $('p-calc').innerHTML=`<h2>Consulting calculators</h2>
+  <div class="grid2">
+   <div><h3>Can a fee pay for itself?</h3>
+   ${plain('If an agency or consultant charges a monthly fee, the client only gains when the extra sales it creates leave at least that much gross profit. The calculator works out how much extra revenue, and what percentage lift, is needed just to break even.')}
+   <div class="row"><div><label>Monthly fee</label><input id="c-fee" type="number" value="60000"></div><div><label>Client monthly revenue</label><input id="c-rev" type="number" value="${Math.round(R.months.some(m=>m.rev>0)?R.rev/R.months.filter(m=>m.rev>0).length:1000000)}"></div><div><label>Gross margin %</label><input id="c-gm" type="number" value="${R.margin?(R.margin*100).toFixed(1):30}" step="0.1"></div></div><div id="c-out1"></div></div>
+   <div><h3>How big must an A/B test be?</h3>
+   ${plain('To tell a real improvement from luck you need enough visitors. Think of flipping a coin: ten flips cannot prove a coin is slightly bent, ten thousand can. The smaller the improvement you hope to detect, the more visitors you need.')}
+   <div class="row"><div><label>Baseline conversion %</label><input id="c-base" type="number" value="3" step="0.1"></div><div><label>Relative lift to detect %</label><input id="c-lift" type="number" value="10" step="1"></div><div><label>Visitors per day</label><input id="c-vis" type="number" value="8000"></div></div><div id="c-out2"></div></div>
+   <div><h3>Break-even ROAS</h3>
+   ${plain('Return on ad spend (ROAS) is sales divided by ad spend. At break-even the gross profit from those sales exactly covers the product cost, so any ROAS below this loses money before overheads.')}
+   <div class="row"><div><label>Gross margin %</label><input id="c-gm2" type="number" value="${R.margin?(R.margin*100).toFixed(1):30}" step="0.1"></div></div><div id="c-out3"></div></div>
+   <div><h3>Fee scenarios</h3><div class="row"><div><label>Monthly fee</label><input id="c-fee2" type="number" value="150000"></div><div><label>Revenue</label><input id="c-rev2" type="number" value="4000000"></div><div><label>Margin %</label><input id="c-gm3" type="number" value="28"></div></div><div id="c-out4"></div></div>
+  </div>`;
+  const run=()=>{
+    const fee=Math.max(0,+$('c-fee').value),rev=+$('c-rev').value,gm=+$('c-gm').value/100;
+    $('c-out1').innerHTML=gm>0&&rev>0?`<p>At a ${(gm*100).toFixed(1)}% margin, a fee of ${money(fee)} needs about <b>${money(fee/gm)}</b> of extra revenue a month, which is <b>${pct(fee/(gm*rev))}</b> of current revenue.</p>`:'<p class="note">Enter revenue and margin.</p>';
+    const b=(+$('c-base').value)/100,l=(+$('c-lift').value)/100,v=Math.max(0,+$('c-vis').value),n=nPerArm(b,l);
+    $('c-out2').innerHTML=isFinite(n)?`<p><b>${fmtN(n)}</b> visitors per version (${fmtN(2*n)} in total)${v?`, about <b>${Math.ceil(2*n/v)}</b> days at ${fmtN(v)} a day. In 30 days the smallest lift you could reliably detect is about <b>${pct(minLift(b,Math.floor(15*v)))}</b>.`:'.'}</p><p class="note">Two versions, 5% significance, 80% power, even split.</p>`:'<p class="note">Check the inputs: baseline must be between 0 and 100% and baseline × (1 + lift) below 100%.</p>';
+    const g2=+$('c-gm2').value/100;$('c-out3').innerHTML=g2>0?`<p>Break-even ROAS is <b>${(1/g2).toFixed(2)}x</b>: each ${S.cur}1 of ads must bring about ${S.cur}${(1/g2).toFixed(2)} of sales.</p>`:'<p class="note">Enter a positive margin.</p>';
+    const f2=+$('c-fee2').value,r2=+$('c-rev2').value,m2=+$('c-gm3').value/100;
+    $('c-out4').innerHTML=r2>0&&m2>0?table(['Extra sales','Client net per month after fee'],[0,.02,.05,.1,.15].map(x=>[pct(x,0),money(r2*x*m2-f2)]))+`<p class="note">Break-even needs a ${pct(f2/(m2*r2))} lift.</p>`:''};
+  $('p-calc').querySelectorAll('input').forEach(i=>i.oninput=run);run()}
+
+function renderMethod(R){
+  $('p-method').innerHTML=`<h2>Data and method</h2>
+  <h3>What happened to your file</h3><ul>${R.log.map(l=>`<li>${/^ASSUMED|^Warning/.test(l)?'<b>'+esc(l)+'</b>':esc(l)}</li>`).join('')}</ul>
+  <h3>Definitions</h3><ul>
+  <li><b>Revenue</b>: order value minus discount, on delivered orders only.</li>
+  <li><b>Gross profit</b>: revenue minus cost of goods, on delivered orders.</li>
+  <li><b>New customer</b>: a customer in the month of their first delivered order.</li>
+  <li><b>Loaded CAC</b>: all acquisition costs (media and others) divided by new customers. <b>Platform CAC</b> counts media only.</li>
+  <li><b>Break-even ROAS</b>: 1 divided by gross margin.</li>
+  <li><b>Payback</b>: the age at which pooled, observed cumulative gross profit per customer reaches the weighted loaded CAC, interpolated between months. Not a formula based on an assumed repeat rate.</li>
+  <li><b>Cohort ages</b> only include cohorts with a full month of observation; the latest month is treated as incomplete.</li></ul>
+  <h3>Limits</h3><ul><li>Descriptive only: nothing here shows that advertising caused a sale.</li><li>Gross profit excludes delivery, payment fees, support and returns handling.</li><li>If a figure carries an <i>assumed</i> tag, change the assumption and rerun before relying on it.</li><li>Large files: the page reads the whole file into memory. About 300,000 rows loads and analyses in a couple of seconds; use the max-rows box for bigger files.</li></ul>
+  <h3>Glossary</h3>${table(['Term','Meaning'],[['COGS','Cost of goods sold: what the product cost you.'],['Gross margin','Share of each sale left after product cost. Not profit.'],['Cohort','Customers who first bought in the same month.'],['RTO','Return to origin: a delivery that failed and came back.'],['Ledger','Finance team record of revenue actually earned.'],['Synthetic data','Data produced by a program; contains only the patterns its author put in.']])}`}
+
+/* ============ run + export ============ */
+$('b-run').onclick=()=>{try{$('runmsg').textContent='Working...';setTimeout(()=>{try{analyse();renderAll();$('runmsg').textContent='Done.'}catch(e){$('runmsg').innerHTML=`<span style="color:var(--bad)">${esc(e.message)}</span>`}},20)}catch(e){$('runmsg').textContent=e.message}};
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('b-html').onclick=()=>{const css=document.querySelector('style').textContent;const body=[...document.querySelectorAll('.panel')].map(p=>`<section class="card">${p.innerHTML}</section>`).join('');
+  download('marketing-analysis-report.html',`<!doctype html><html><head><meta charset="utf-8"><title>Marketing analysis report</title><style>${css}.panel{display:block}input,select,.noprint,details summary{display:none}details.plain{display:block}details.plain p{display:block}</style></head><body><div class="wrap"><h1>Marketing analysis report</h1><p class="sub">Generated ${new Date().toISOString().slice(0,10)} from ${esc(S.files.orders||'orders file')}. Items tagged "assumed" depend on typed-in assumptions.</p>${body}</div></body></html>`,'text/html')};
+$('b-md').onclick=()=>{const R=S.res;let m=`# Marketing analysis summary\n\nSource: ${S.files.orders}\n\n`;
+  m+=`- Orders: ${fmtN(R.n)}; cancelled ${pct(R.cnt.cancelled/R.n)}; returned ${pct(R.cnt.returned/R.n)}\n- Net revenue (delivered): ${money(R.rev)}; gross margin ${pct(R.margin)} (${R.cogsObserved?'observed':'ASSUMED'})\n`;
+  if(R.cac!=null)m+=`- Weighted loaded CAC: ${money(R.cac)} (${R.costSource==='assumed'?'ASSUMED spend':'from costs file'}); payback ${R.payback==null?'not within window':R.payback.toFixed(1)+' months'}\n`;
+  m+='\n## Findings\n\n'+R.finds.map(f=>`### ${f.title} (${f.basis})\n- Evidence: ${f.ev}\n- Why it matters: ${f.why}\n- Ask the client: ${f.ask}\n`).join('\n')+'\n## Data log\n\n'+R.log.map(l=>'- '+l).join('\n')+'\n';
+  download('marketing-analysis-summary.md',m,'text/markdown')};
+$('b-print').onclick=()=>window.print();
+
+/* ============ sample data ============ */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeSample(){
+  const r=rng(42),rows=['order_id,customer_id,order_date,gross_value,discount,cogs,status'],ledger=['order_id,net_revenue'],an=['transaction_id,value,event_name'];
+  const costs=['month,category,amount'];let oid=0;const channels=['Paid search','Social','Organic','Referral'];
+  const orderObjs=[];
+  for(let mi=0;mi<12;mi++){const y=2025+Math.floor((6+mi)/12),mo=(6+mi)%12+1,ms=`${y}-${String(mo).padStart(2,'0')}`;
+    const nNew=Math.max(40,Math.round(600+(r()+r()+r()-1.5)*120));
+    costs.push(`${ms},media,${(nNew*(480+r()*80)).toFixed(0)}`,`${ms},agency,150000`,`${ms},creative,40000`);
+    for(let c=0;c<nNew;c++){const cid=`C${String(y).slice(2)}${String(mo).padStart(2,'0')}-${String(c).padStart(4,'0')}`,loyal=r()<.35;
+      for(let k=0;k<12;k++){let p=k===0?1:(loyal?.26:.04)*Math.pow(.85,k-1);if(r()>p)continue;
+        let yy=y,mm=mo+k;while(mm>12){mm-=12;yy++}if(yy>2026||(yy===2026&&mm>6))break;
+        const day=Math.min(28,1+Math.floor(r()*28)),gv=Math.round((600+r()*1800)*100)/100,disc=r()<.3?Math.round(gv*.1*100)/100:0,cg=Math.round(gv*(.44+r()*.1)*100)/100;
+        const u=r(),st=u<.05?'cancelled':u<.12?'returned':'delivered';oid++;
+        const id='O'+String(oid).padStart(6,'0'),d=`${yy}-${String(mm).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        rows.push(`${id},${cid},${d},${gv},${disc},${cg},${st}`);
+        if(st==='delivered')orderObjs.push({id,net:Math.round((gv-disc)*100)/100})}}}
+  for(const o of orderObjs){ledger.push(`${o.id},${o.net}`);const u=r();
+    if(u<.12)continue;an.push(`${o.id},${(o.net+(r()<.04?Math.round((r()-.5)*60):0)).toFixed(2)},purchase`);
+    if(r()<.03)an.push(`${o.id},${o.net.toFixed(2)},purchase`);if(r()<.012)an.push(`,${o.net.toFixed(2)},purchase`)}
+  for(let i=0;i<40;i++)an.push(`X${String(i).padStart(5,'0')},${(500+r()*1500).toFixed(2)},purchase`);
+  for(let i=0;i<200;i++)an.push(`PV${i},0,page_view`);
+  return {orders:rows.join('\n'),costs:costs.join('\n'),ledger:ledger.join('\n'),analytics:an.join('\n')}}
+$('b-sample').onclick=async()=>{const s=makeSample();for(const k of ['orders','costs','ledger','analytics'])await ingest(k,s[k],'sample-'+k+'.csv');
+  $('a-media').value='';$('runmsg').textContent='Sample loaded. Press Run analysis.';
+  $('samplelinks').innerHTML='Save the sample files to try elsewhere: '+['orders','costs','ledger','analytics'].map(k=>`<a download="sample-${k}.csv" href="${URL.createObjectURL(new Blob([s[k]],{type:'text/csv'}))}">${k}.csv</a>`).join(' · ')};
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Getting started with the CLI products</title><style>body{max-width:820px;margin:0 auto;padding:24px 18px 60px;font:16px/1.65 Georgia,"Times New Roman",serif;color:#1d2327;background:#fff}
+h1,h2,h3{font-family:system-ui,sans-serif;line-height:1.25}h1{font-size:1.7rem}h2{margin-top:2rem;border-bottom:1px solid #ddd;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;font:14px/1.45 system-ui,sans-serif;margin:12px 0}th,td{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f1f1ee}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:#f4f4f1}pre{padding:10px;overflow-x:auto}code{padding:1px 4px}
+blockquote{border-left:4px solid #1f5f8b;margin:1em 0;padding:2px 14px;color:#444;background:#f6f9fb}
+@media (prefers-color-scheme:dark){body{background:#14181b;color:#e6e9ea}th{background:#222c32}th,td{border-color:#3a464d}code,pre{background:#222c32}h2{border-color:#3a464d}blockquote{background:#1c2226;color:#ccc}}
+@media print{body{max-width:none}}</style></head><body><h1>Getting started: running everything we have built</h1>
+<p>There are five repositories. They fit together like this.</p>
+<table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>What it is</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Marketing-Analytics</code></td>
+<td>The course: 12 modules, each with lessons, exercises, simulations and tests</td>
+<td>You want to learn or teach a method and see it fail and succeed on data where the truth is known</td>
+</tr>
+<tr>
+<td><code>analytics-core</code></td>
+<td>The shared engine: validation, unit economics, reconciliation, rendering</td>
+<td>You never run it directly; the three tools below depend on it</td>
+</tr>
+<tr>
+<td><code>d2c-analytics</code></td>
+<td>Command line for one brand's finance and marketing team</td>
+<td>You have one business's orders, costs, analytics export and ledger</td>
+</tr>
+<tr>
+<td><code>agency-analytics</code></td>
+<td>Command line for many clients, one folder each</td>
+<td>You run accounts for several clients and need a portfolio view and a fee check</td>
+</tr>
+<tr>
+<td><code>consultant-analytics</code></td>
+<td>Command line for a prospect call or audit</td>
+<td>You have an hour with a prospect's exports, or need to size a test or a fee</td>
+</tr>
+</tbody>
+</table>
+<p>Everything runs locally and uses only the Python standard library, plus <code>analytics-core</code>. Nothing is uploaded anywhere. Python 3.10 or later.</p>
+<h2>1. Install the three tools</h2>
+<pre><code class="language-bash">python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install &quot;git+https://github.com/Yashyadav1997/d2c-analytics.git&quot; \
+            &quot;git+https://github.com/Yashyadav1997/agency-analytics.git&quot; \
+            &quot;git+https://github.com/Yashyadav1997/consultant-analytics.git&quot;
+</code></pre>
+<p><code>analytics-core</code> is fetched automatically. Git needs access to the repositories, so if they are private, be signed in to GitHub on that machine (<code>gh auth login</code> is the easiest route).</p>
+<h2>2. Try each tool on invented data</h2>
+<p>All demo data is generated and seeded, so you get the same files every time. It is invented and is not a benchmark.</p>
+<p><strong>d2c-analytics: one brand</strong></p>
+<pre><code class="language-bash">d2c-analytics demo --out demo-data
+d2c-analytics unit-economics --orders demo-data/orders.csv --costs demo-data/costs.csv --currency &quot;Rs &quot;
+d2c-analytics reconcile --analytics demo-data/analytics.csv --ledger demo-data/ledger.csv
+</code></pre>
+<p>The first command prints loaded CAC, gross margin, break-even ROAS and observed cohort payback. The second prints the waterfall between finance's revenue and the analytics tool's revenue, itemised so that it sums exactly. Add <code>--format json</code> to either for machine-readable output, <code>--window 3</code> to smooth CAC over three months.</p>
+<p><strong>agency-analytics: many clients</strong></p>
+<pre><code class="language-bash">agency-analytics init --workspace ws          # creates four invented clients
+agency-analytics portfolio --workspace ws     # one row per client, with flags
+agency-analytics fee-check --workspace ws --client kite-apparel
+agency-analytics client-report --workspace ws --client north-skin --out north-skin.md
+</code></pre>
+<p>One client has a deliberately bad date and one has no ledger. The portfolio still finishes and reports them as an error and a gap, because one client's bad file should never block the rest. The exit code is 1 if any client is in error, which is useful in a scheduled job.</p>
+<p><strong>consultant-analytics: a prospect call</strong></p>
+<pre><code class="language-bash">consultant-analytics demo --out cdemo
+consultant-analytics diagnose --orders cdemo/orders.csv --costs cdemo/costs.csv \
+    --analytics cdemo/analytics.csv --ledger cdemo/ledger.csv --client &quot;Demo Brand&quot;
+consultant-analytics scope --revenue 200000 --margin 0.45 --fee 30000 --lifts 0,2,5,10
+consultant-analytics test-size --baseline 0.02 --lift 0.10 --visitors-per-day 3000
+</code></pre>
+<p><code>diagnose</code> gives ranked findings, each with the evidence, why it matters and what to ask the client. <code>scope</code> says what revenue lift a fee must produce to pay for itself. <code>test-size</code> says how many visitors per arm an A/B test needs (about 80,700 per arm for a 2% baseline and a 10% relative lift).</p>
+<h2>3. Run the course</h2>
+<pre><code class="language-bash">git clone https://github.com/Yashyadav1997/Marketing-Analytics.git &amp;&amp; cd Marketing-Analytics
+cat course/00-syllabus.md                      # the map of the 12 modules
+cd course/module-01-unit-economics/code &amp;&amp; python3 -m unittest -v
+</code></pre>
+<p>Each module folder has a README with the exact commands, lessons to read first, exercises, and a <code>code/</code> directory. Suggested order for a first pass: Module 1 (unit economics), 3 (tracking and reconciliation), 4 (attribution against known truth), 5 (experiments), then whichever of 6 to 12 matches your work. The simulators know the true effect of every channel, which is what lets the course show where a method misleads.</p>
+<h2>4. Real data</h2>
+<p>A caution first. I could not download datasets from inside the build environment, which blocks most outside hosts, so the real-data routes below have <strong>not</strong> been run end to end by me except the converter, which I tested on a small file I generated in the dataset's format. Treat the first real run as a test of the tool.</p>
+<h3>Option A: a public transaction log (real orders, assumed costs)</h3>
+<p>The UCI "Online Retail" dataset is a real UK gift retailer's transactions from December 2010 to December 2011, in the UCI Machine Learning Repository (search for "Online Retail" at archive.ics.uci.edu; check the licence on its page before reuse). It is an Excel file; open it and save as CSV.</p>
+<pre><code class="language-bash">python3 d2c-analytics/examples/online_retail_to_orders.py Online_Retail.csv \
+    --out retail-data --cogs-pct 0.60 --monthly-media 15000
+d2c-analytics unit-economics --orders retail-data/orders.csv --costs retail-data/costs.csv --window 3
+</code></pre>
+<p>What is real and what is not matters here, and the script says so each time it runs:</p>
+<ul>
+<li><strong>Real:</strong> order dates, order values, which customer bought when. Repeat behaviour and cohort payback shapes are therefore genuinely informative.</li>
+<li><strong>Assumed:</strong> cost of goods (a flat share you choose) and marketing spend (a flat monthly figure you choose). The dataset contains neither. Any CAC it prints is your assumption divided by new customers, so do not read it as this retailer's cost of acquisition.</li>
+<li><strong>Dropped and counted:</strong> credit notes, lines with no customer id, zero or negative lines.</li>
+<li>Customer ids are hashed in the output.</li>
+<li><strong>Reconcile cannot be run on it,</strong> because there is no second system to compare against.</li>
+</ul>
+<h3>Option B: a marketplace dataset</h3>
+<p>Olist's Brazilian e-commerce data (about 100,000 orders, 2016 to 2018) is on Kaggle, with orders, payments and a separate marketing-funnel set. It needs a Kaggle login, and its licence is non-commercial, so check that it suits your use. It would need a converter like the one above; I have not written one.</p>
+<h3>Option B2: Indian quick-commerce orders (synthetic, MIT)</h3>
+<p>Kaggle: "India Q-Commerce Orders Dataset (2015-2025)" (shubhampatil75), described by its author as synthetic, with 10 million or more orders and fields including order id, timestamp, customer id, revenue, profit, discount and order status. It has no marketing spend. Download it on your own machine (needs a Kaggle login; the build environment cannot reach Kaggle):</p>
+<pre><code class="language-python">import kagglehub
+path = kagglehub.dataset_download(&quot;shubhampatil75/india-q-commerce-orders-dataset-2015-2025&quot;)
+print(path)
+</code></pre>
+<pre><code class="language-bash">python3 d2c-analytics/examples/qcommerce_to_orders.py &lt;path&gt;/&lt;file&gt;.csv --out qc-data \
+    --from-year 2024 --monthly-media 5000000
+d2c-analytics unit-economics --orders qc-data/orders.csv --costs qc-data/costs.csv --window 3
+</code></pre>
+<p><strong>Correction after a real run:</strong> the yearly files (checked on <code>qcommerce_orders_2024.csv</code>) have no customer id. <code>user_type</code> is a three-value segment label, so mapping it as the customer gives nonsense, and the converter now refuses to. This dataset therefore cannot support CAC or cohort payback. Use <code>examples/qcommerce_profile.py</code> instead (discounts, promo codes, platforms, city tiers, festive weeks, cancellations and returns, with an assumed cost of goods), and use a dataset that does have customer ids, such as the India E-commerce Orders &amp; Returns file, for the d2c tools.</p>
+<p>The converter was written from the dataset page's feature list and tested only on a file I generated with plausible headers. It prints the column mapping it chose and stops with the real header list if a required column is missing, so the first run doubles as a check. Use <code>--from-year</code> or <code>--max-rows</code> because the full file is very large. Cost of goods is taken as revenue minus profit; the media budget is an assumption you supply.</p>
+<h3>Option B3: India E-commerce Orders &amp; Returns 2024-2026 (synthetic, CC0) - works with the d2c tools</h3>
+<p>About 90,000 orders and 19,892 customers across 32 cities, Jan 2024 to Sep 2026, one row per item, with a real <code>customer_id</code> (checked on the downloaded file's column list). Converter: <code>examples/india_orders_returns_to_orders.py</code>. It collapses items into orders, nets refunds, treats orders with every item returned as <code>returned</code>, and prints which rule it used for coupons. Cost of goods and marketing spend are assumptions you supply. Use <code>--signup-from 2024-01-01</code> to avoid customers who joined before the data starts looking "new".</p>
+<pre><code class="language-bash">python3 d2c-analytics/examples/india_orders_returns_to_orders.py india_ecommerce_orders_returns.csv \
+    --out in-data --signup-from 2024-01-01 --monthly-media 300000
+d2c-analytics unit-economics --orders in-data/orders.csv --costs in-data/costs.csv --window 3
+</code></pre>
+<h3>Option C: your own business or a client's (the real test)</h3>
+<p>Map exports to the four files. Extra columns are ignored.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Where it usually comes from</th>
+<th>Required columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>orders.csv</code></td>
+<td>Shopify, WooCommerce or similar order export</td>
+<td><code>order_id</code>, <code>customer_id</code>, <code>order_date</code> (YYYY-MM-DD), <code>gross_value</code>, <code>discount</code>, <code>cogs</code>, <code>status</code> (delivered, cancelled, returned)</td>
+</tr>
+<tr>
+<td><code>costs.csv</code></td>
+<td>Ad platforms plus finance (agency fees, creative, tools, team)</td>
+<td><code>month</code> (YYYY-MM), <code>category</code>, <code>amount</code></td>
+</tr>
+<tr>
+<td><code>analytics.csv</code></td>
+<td>A GA4 purchase-event export</td>
+<td><code>value</code>, ideally <code>transaction_id</code> and <code>event_name</code></td>
+</tr>
+<tr>
+<td><code>ledger.csv</code></td>
+<td>Accounting or payments system</td>
+<td><code>order_id</code>, <code>net_revenue</code></td>
+</tr>
+</tbody>
+</table>
+<p>Practical points that decide whether the output means anything:</p>
+<ol>
+<li>Hash customer ids before the file leaves the client's systems. The tools need a stable identifier, not a name or email.</li>
+<li>Cost of goods is the field most often missing from a store export. Without it margin and break-even ROAS are meaningless; ask finance.</li>
+<li>Costs must include everything spent on acquisition, not only ad platform spend, or loaded CAC will look better than it is.</li>
+<li>For <code>reconcile</code>, the analytics export and the ledger must cover the same dates and the same definition of revenue (net of tax, shipping and refunds, or all gross). The tool cannot check this and a mismatch will show up as a large "gap" that is really a definition difference.</li>
+<li>The transaction id in analytics must be the same id the ledger uses. If it is not, everything will land in the "untracked" and "phantom" buckets.</li>
+</ol>
+<p>For an agency, put each client's four files in <code>workspace/clients/&lt;slug&gt;/</code> along with a <code>client.json</code> such as <code>{"name": "Client Name", "monthly_fee": 30000, "currency": "Rs "}</code>. The slug is lowercase letters, digits and hyphens.</p>
+<h3>"Live" data</h3>
+<p>None of the tools connects to a platform, by design for now: they read files, which keeps client data on your machine. For a live feel, schedule a weekly export from the store and ad platforms into a folder and run <code>agency-analytics portfolio</code> over it. Connectors are on the roadmap but unbuilt and undecided; see each repository's <code>docs/design-notes.md</code>.</p>
+<h2>5. What to read the output with</h2>
+<ul>
+<li>A "not repaid" payback is a statement about the window you gave, not a verdict on the business. Lengthen the observation window before concluding.</li>
+<li>Months with fewer than 30 new customers carry a noise warning; believe it.</li>
+<li>A small net reconciliation gap with large offsetting components is flagged on purpose, because an apparent match can be two errors cancelling.</li>
+<li>None of these tools does attribution or incrementality. They tell you what a customer costs and whether your numbers agree with finance. Whether the marketing caused the sales is Modules 4 to 6.</li>
+</ul></body></html>

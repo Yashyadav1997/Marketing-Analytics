@@ -1,0 +1,11 @@
+order_id;customer_id;order_date;gross_value;discount;status
+A1;C1;2025-01-05;"1,200.00";0;delivered
+A2;C2;31/02/2025;900;0;delivered
+A3;C1;2025-02-10;(500);0;delivered
+A4;C3;2025-02-12;abc;0;delivered
+A5;;2025-03-01;700;50;delivered
+A6;C2;2025-03-04;1500;2000;delivered
+A7;C4;2025-03-09;Rs. 640;0;Out for delivery
+A8;C5;2025-03-11;810;0;Not Delivered
+A9;C1;Mar 14, 2025;"2,50,000";0;delivered
+A10;C2;2025-03-20;420;0;RTO
